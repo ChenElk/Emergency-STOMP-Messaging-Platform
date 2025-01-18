@@ -33,6 +33,8 @@ public class EchoClient {
             System.out.println("awaiting response");
             String line = in.readLine();
             System.out.println("message from server: " + line);
+            System.out.print("chen test");
+            System.out.print("second test chen");
         }
     }
 }
