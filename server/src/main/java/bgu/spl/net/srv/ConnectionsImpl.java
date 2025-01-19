@@ -93,6 +93,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
             return users.get(username).equals(password); //check if the password fits
         } else {
             users.put(username, password); //create new username and password
+            //add to connected users**** chen
             return true;
         }
     }
@@ -104,5 +105,5 @@ public class ConnectionsImpl<T> implements Connections<T> {
     public boolean userLogedIn(String username){
         return loggedInUsers.containsKey(username);
     }
-    
+
 }

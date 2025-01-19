@@ -2,20 +2,21 @@ package bgu.spl.net.impl.stomp;
 
 import bgu.spl.net.api.StompMessagingProtocol;
 import bgu.spl.net.srv.Connections;
+import bgu.spl.net.srv.ConnectionsImpl;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class StompProtocol implements StompMessagingProtocol<String> {
     private int connectionId;
-    private Connections<String> connections;
+    private ConnectionsImpl<String> connectionsInstance; 
     private boolean shouldTerminate;
     private Map<String, String> subscriptions; //stores subscriptions by ID
 
     @Override
     public void start(int connectionId, Connections<String> connections) {
         this.connectionId = connectionId;
-        this.connections = connections;
+        this.connectionsInstance = ConnectionsImpl.getInstance();;
         this.shouldTerminate = false;
         this.subscriptions = new HashMap<>();
     }
@@ -41,7 +42,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
             handleDisconnect(lines);
         
         else
-          System.out.println("unknown command "+ command);  //need to send error***********
+          System.out.println("unknown command "+ command);  //need to send error***********chen
     }
 
     @Override
@@ -55,11 +56,24 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         String passcode = extractHeader(lines, "passcode");
 
         if(version == null || login == null || passcode == null){
-            //sendError("Missing required headers");
+            //sendError("Missing required headers"); ****************chen
             //send some error
         }
         else{
-            if()
+            //handle socket error************chen
+            if(connectionsInstance.clientLogedIn(connectionId)){
+                System.out.println("The client is already logged in, log out before trying again");
+            }
+            else if(connectionsInstance.userLogedIn(login)){
+                //send an error with output "User already logged in"***********************chen
+            }
+            else if(!connectionsInstance.connect(login, passcode)){
+                //send an error frame with output "Wrong password"**************************chen
+            }
+            else if(connectionsInstance.connect(login, passcode)){
+                //send a connected frame********************************chen
+                System.out.println("Login successful");
+            }
         }
     }
 
