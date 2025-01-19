@@ -1,7 +1,6 @@
 package bgu.spl.net.impl.stomp;
 
-//import bgu.spl.net.srv.Server;
-
+import bgu.spl.net.srv.Server;
 public class StompServer {
 
     public static void main(String[] args) {
@@ -10,21 +9,21 @@ public class StompServer {
         String serverType = args[1].toLowerCase();
 
         if (serverType.equals("tpc") ){
-            /*Server.threadPerClient(
+            Server.threadPerClient(
                     port,
                     StompProtocol::new, // Replace with my protocol implementation
                     StompEncoderDecoder::new // Replace with my encoder-decoder implementation
-            ).serve(); */
+            ).serve();
 
         }
         else if (serverType.equals("reactor")) {
             int numOfThreads = Runtime.getRuntime().availableProcessors();
-            /*Server.reactor(
+            Server.reactor(
                     numOfThreads,
                     port,
                     StompProtocol::new, // Replace with my protocol implementation
                     StompEncoderDecoder::new // Replace with my encoder-decoder implementation
-            ).serve(); */
+            ).serve();
 
         }
         else {
