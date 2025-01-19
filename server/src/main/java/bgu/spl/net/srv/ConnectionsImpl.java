@@ -1,0 +1,64 @@
+package bgu.spl.net.srv;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+public class ConnectionsImpl<T> implements Connections<T> {
+    
+    private Map<Integer, ConnectionHandler<T>> clients = new ConcurrentHashMap<>();
+    private Map<String, List<Integer>> channels = new ConcurrentHashMap<>();
+
+    @Override
+    public boolean send(int connectionId, T msg) {
+        ConnectionHandler<T> handler = clients.get(connectionId); //recieved the connection handler of this client
+        if (handler != null) {
+            handler.send(msg);
+            return true; //client connected
+        }
+        return false; //client not connected
+    }
+
+    @Override
+    public void send(String channel, T msg) {
+        List<Integer> subscribers = channels.get(channel);
+        if (subscribers != null) {
+            //iterate through each subscriber and send the message
+            for (Integer connectionId : subscribers) {
+                send(connectionId, msg); //send message to each subscriber
+            }
+        }
+    }
+
+    @Override
+    public void disconnect(int connectionId) {
+        clients.remove(connectionId);
+
+        for (List<Integer> subscribers : channels.values()) {
+            subscribers.remove(Integer.valueOf(connectionId));
+        }
+    }
+
+    public void addConnection(int connectionId, ConnectionHandler<T> handler) {
+        clients.put(connectionId, handler);
+    }
+
+    public void subscribe(int connectionId, String channel) {
+        channels.putIfAbsent(channel, new CopyOnWriteArrayList<>());
+        List<Integer> subscribers = channels.get(channel);
+        if (!subscribers.contains(connectionId)) {
+            subscribers.add(connectionId);
+        }
+    }
+
+    public void unsubscribe(int connectionId, String channel) {
+        List<Integer> subscribers = channels.get(channel);
+        if (subscribers != null) {
+            subscribers.remove(Integer.valueOf(connectionId));
+            if (subscribers.isEmpty()) {
+                channels.remove(channel); //clean the empty channel
+            }
+        }
+    }
+}
