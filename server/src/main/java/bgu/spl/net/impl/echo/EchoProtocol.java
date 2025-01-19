@@ -1,12 +1,18 @@
 package bgu.spl.net.impl.echo;
 
 import bgu.spl.net.api.MessagingProtocol;
+import bgu.spl.net.srv.Connections;
+
 import java.time.LocalDateTime;
 
 public class EchoProtocol implements MessagingProtocol<String> {
 
     private boolean shouldTerminate = false;
+    @Override
+    public void start(int connectionId, Connections<String> connections) {
+        // TODO Auto-generated method stub
 
+    }
     @Override
     public String process(String msg) {
         shouldTerminate = "bye".equals(msg);
