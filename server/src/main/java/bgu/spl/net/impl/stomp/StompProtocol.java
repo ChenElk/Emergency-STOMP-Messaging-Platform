@@ -75,11 +75,12 @@ public class StompProtocol implements StompMessagingProtocol<String> {
             return;
         }
         
-        if(!connectionsInstance.connect(login, passcode)){
+        boolean connected = connectionsInstance.connect(login, passcode, getConnectionId());
+        if(!connected){
             sendError("Wrong password");
             return;
         }
-        if(connectionsInstance.connect(login, passcode)){
+        if(connected){
             sendConnected(version);
             System.out.println("Login successful");
             return;
@@ -98,6 +99,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     private void handleSubscribe(String[] lines){
         String destination = extractHeader(lines, "destination");
         String receiptId = extractHeader(lines, "receipt");
+        String subId = extractHeader(lines, "id");
 
         if (destination == null || receiptId == null) {
             //sendError("Missing required headers (destination or id) in SUBSCRIBE frame"); what to do if the arguments not valid?**** chen
@@ -109,7 +111,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
             destination = destination.substring(1);
         }
 
-        connectionsInstance.subscribe(getConnectionId(), destination);
+        connectionsInstance.subscribe(getConnectionId(), destination, subId);
         sendReceipt(Integer.parseInt(receiptId));
         System.out.println("Joined channel " + destination);
 
