@@ -55,7 +55,11 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         String passcode = extractHeader(lines, "passcode");
 
         if(version == null || login == null || passcode == null){
-            sendError("Missing required headers");
+            //sendError("Missing required headers");
+            //send some error
+        }
+        else{
+            if()
         }
     }
 

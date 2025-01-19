@@ -2,15 +2,39 @@ package bgu.spl.net.srv;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ConnectionsImpl<T> implements Connections<T> {
     
-    private Map<Integer, ConnectionHandler<T>> clients = new ConcurrentHashMap<>(); //connection id's with their connection hansdlers
-    private Map<String, List<Integer>> channels = new ConcurrentHashMap<>(); //topics with connection id's that subscribe to them
-    private final Map<String, String> users = new ConcurrentHashMap<>(); //usernames with their passwords
+    private static ConnectionsImpl<?> instance;
+    
+    private Map<Integer, ConnectionHandler<T>> clients; //connection id's with their connection hansdlers
+    private Map<String, List<Integer>> channels; //topics with connection id's that subscribe to them
+    private final Map<String, String> users; //usernames with their passwords
+    private final Map<String, Integer> loggedInUsers; //currently logged in users
+    private final Set<Integer> activeConnections; //active connections by connection ID
 
+    private ConnectionsImpl() {
+        this.clients = new ConcurrentHashMap<>();
+        this.channels = new ConcurrentHashMap<>();
+        this.users = new ConcurrentHashMap<>();
+        this.loggedInUsers = new ConcurrentHashMap<>();
+        this.activeConnections = ConcurrentHashMap.newKeySet();
+    }
+
+    public static <T> ConnectionsImpl<T> getInstance() {
+        if (instance == null) {
+            synchronized (ConnectionsImpl.class) {
+                if (instance == null) {
+                    instance = new ConnectionsImpl<>();
+                }
+            }
+        }
+        return (ConnectionsImpl<T>) instance;
+    }
+    
     @Override
     public boolean send(int connectionId, T msg) {
         ConnectionHandler<T> handler = clients.get(connectionId); //recieved the connection handler of this client
@@ -72,4 +96,13 @@ public class ConnectionsImpl<T> implements Connections<T> {
             return true;
         }
     }
+
+    public boolean clientLogedIn(int connectionId){
+        return activeConnections.contains(connectionId);
+    }
+
+    public boolean userLogedIn(String username){
+        return loggedInUsers.containsKey(username);
+    }
+    
 }
