@@ -42,12 +42,16 @@ public class StompProtocol implements StompMessagingProtocol<String> {
             handleDisconnect(lines);
         
         else
-          System.out.println("unknown command "+ command);  //need to send error***********chen
+          System.out.println("unknown command "+ command);  //need to send error?***********chen
     }
 
     @Override
     public boolean shouldTerminate() {
         return shouldTerminate;
+    }
+
+    public int getConnectionId(){
+        return connectionId;
     }
 
     private void handleConnect(String[] lines){
@@ -56,25 +60,35 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         String passcode = extractHeader(lines, "passcode");
 
         if(version == null || login == null || passcode == null){
-            //sendError("Missing required headers"); ****************chen
-            //send some error
+            //sendError("Missing required headers"); what to do if the arguments not valid?**** chen
+            return;
         }
+
+        //handle socket error************chen
+        if(connectionsInstance.clientLogedIn(connectionId)){
+            System.out.println("The client is already logged in, log out before trying again");
+            return;
+        }
+        
+        if(connectionsInstance.userLogedIn(login)){
+            sendError("User already logged in");
+            return;
+        }
+        
+        if(!connectionsInstance.connect(login, passcode)){
+            sendError("Wrong password");
+            return;
+        }
+        if(connectionsInstance.connect(login, passcode)){
+            sendConnected(version);
+            System.out.println("Login successful");
+            return;
+        }
+        
         else{
-            //handle socket error************chen
-            if(connectionsInstance.clientLogedIn(connectionId)){
-                System.out.println("The client is already logged in, log out before trying again");
-            }
-            else if(connectionsInstance.userLogedIn(login)){
-                //send an error with output "User already logged in"***********************chen
-            }
-            else if(!connectionsInstance.connect(login, passcode)){
-                //send an error frame with output "Wrong password"**************************chen
-            }
-            else if(connectionsInstance.connect(login, passcode)){
-                //send a connected frame********************************chen
-                System.out.println("Login successful");
-            }
+            //figure out what to do**********chen
         }
+    
     }
 
     private void handleSend(String[] lines){
@@ -82,6 +96,22 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     }
 
     private void handleSubscribe(String[] lines){
+        String destination = extractHeader(lines, "destination");
+        String receiptId = extractHeader(lines, "receipt");
+
+        if (destination == null || receiptId == null) {
+            //sendError("Missing required headers (destination or id) in SUBSCRIBE frame"); what to do if the arguments not valid?**** chen
+            return;
+        }
+
+        //cut the '/'
+        if (destination.startsWith("/")) {
+            destination = destination.substring(1);
+        }
+
+        connectionsInstance.subscribe(getConnectionId(), destination);
+        sendReceipt(Integer.parseInt(receiptId));
+        System.out.println("Joined channel " + destination);
 
     }
 
@@ -90,9 +120,33 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     }
     
     private void handleDisconnect(String[] lines){
+        String receiptId = extractHeader(lines, "receipt");
+        
+        if (receiptId == null) {
+            //sendError("Missing required receipt header in DISCONNECT frame"); what to do if the arguments not valid?**** chen
+            return;
+        }
 
+        connectionsInstance.disconnect(getConnectionId());
+        sendReceipt(Integer.parseInt(receiptId));
+        shouldTerminate = true;
     }
 
+
+    private void sendError(String message) {
+        String errorFrame = "ERROR\nmessage:" + message + "\n\n\u0000";
+        connectionsInstance.send(getConnectionId(), errorFrame);
+    }
+
+    private void sendConnected(String version) {
+        String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
+        connectionsInstance.send(getConnectionId(), connectedFrame);
+    }
+
+    private void sendReceipt(int receiptId) {
+        String receiptFrame = "RECEIPT \nreceipt-id: " + receiptId + "\n\n\u0000";
+        connectionsInstance.send(getConnectionId(), receiptFrame);
+    }
 
     private String extractHeader(String[] lines, String headerName) {
         for (String line : lines) {
