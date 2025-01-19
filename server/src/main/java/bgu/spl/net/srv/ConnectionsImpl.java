@@ -7,8 +7,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ConnectionsImpl<T> implements Connections<T> {
     
-    private Map<Integer, ConnectionHandler<T>> clients = new ConcurrentHashMap<>();
-    private Map<String, List<Integer>> channels = new ConcurrentHashMap<>();
+    private Map<Integer, ConnectionHandler<T>> clients = new ConcurrentHashMap<>(); //connection id's with their connection hansdlers
+    private Map<String, List<Integer>> channels = new ConcurrentHashMap<>(); //topics with connection id's that subscribe to them
+    private final Map<String, String> users = new ConcurrentHashMap<>(); //usernames with their passwords
 
     @Override
     public boolean send(int connectionId, T msg) {
@@ -59,6 +60,16 @@ public class ConnectionsImpl<T> implements Connections<T> {
             if (subscribers.isEmpty()) {
                 channels.remove(channel); //clean the empty channel
             }
+        }
+    }
+
+    //check if the username and the password fits
+    public boolean connect(String username, String password) {
+        if (users.containsKey(username)) {
+            return users.get(username).equals(password); //check if the password fits
+        } else {
+            users.put(username, password); //create new username and password
+            return true;
         }
     }
 }

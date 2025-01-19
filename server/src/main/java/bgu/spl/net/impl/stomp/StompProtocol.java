@@ -50,7 +50,13 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     }
 
     private void handleConnect(String[] lines){
+        String version = extractHeader(lines, "accept-version");
+        String login = extractHeader(lines, "login");
+        String passcode = extractHeader(lines, "passcode");
 
+        if(version == null || login == null || passcode == null){
+            sendError("Missing required headers");
+        }
     }
 
     private void handleSend(String[] lines){
@@ -67,5 +73,15 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     
     private void handleDisconnect(String[] lines){
 
+    }
+
+
+    private String extractHeader(String[] lines, String headerName) {
+        for (String line : lines) {
+            if (line.startsWith(headerName + ":")) {
+                return line.substring(headerName.length() + 1).trim();
+            }
+        }
+        return null; //header not found
     }
 }
