@@ -11,8 +11,8 @@ public class StompServer {
         if (serverType.equals("tpc") ){
             Server.threadPerClient(
                     port,
-                    StompProtocol::new, // Replace with my protocol implementation
-                    StompEncoderDecoder::new // Replace with my encoder-decoder implementation
+                    StompProtocol::new,
+                    StompEncoderDecoder::new
             ).serve();
 
         }
@@ -21,8 +21,8 @@ public class StompServer {
             Server.reactor(
                     numOfThreads,
                     port,
-                    StompProtocol::new, // Replace with my protocol implementation
-                    StompEncoderDecoder::new // Replace with my encoder-decoder implementation
+                    StompProtocol::new,
+                    StompEncoderDecoder::new
             ).serve();
 
         }
