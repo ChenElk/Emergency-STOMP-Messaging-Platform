@@ -157,20 +157,18 @@ public class StompProtocol implements StompMessagingProtocol<String> {
 
         //if id was null
         if (subId == null) {
-            sendError("Missing 'id' header in UNSUBSCRIBE frame");
+            // sendError("Missing 'id' header in UNSUBSCRIBE frame"); yarden *****************
             return;
         }
-        if (subscriptions.containsKey(subId)) {
-            String channel = subscriptions.remove(subId);
-            connectionsInstance.unsubscribe(connectionId, channel, subId);
-            System.out.println("Unsubscribed from channel: " + channel);
-            if (receiptId != null) {
-                sendReceipt(Integer.parseInt(receiptId));
-            }
-        } else {
-            sendError("Subscription ID not found: " + subId);
+        
+        String channel = connectionsInstance.unsubscribe(connectionId, subId);
+        if (receiptId != null) {
+            sendReceipt(Integer.parseInt(receiptId));
+            System.out.println("Exited channel: " + channel);
         }
-    
+        else{
+           // System.out.println("receipt is invalid"); yarden*******
+        }
     }
     
     private void handleDisconnect(String[] lines){
