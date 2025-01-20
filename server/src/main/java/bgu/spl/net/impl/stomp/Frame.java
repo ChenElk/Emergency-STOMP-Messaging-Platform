@@ -7,7 +7,7 @@ public class Frame {
 
     public Frame(int connectionId) {
         this.connectionId = connectionId;
-        this.connectionsInstance = ConnectionsImpl.getInstance();;
+        this.connectionsInstance = ConnectionsImpl.getInstance();
     }
 
     public int getConnectionId(){
@@ -78,6 +78,7 @@ public class Frame {
     
         System.out.println("Message sent to channel: " + destination); //just for debug, needs to delete
     }
+
 
     public void handleSubscribe(String[] lines){
         String destination = extractHeader(lines, "destination");

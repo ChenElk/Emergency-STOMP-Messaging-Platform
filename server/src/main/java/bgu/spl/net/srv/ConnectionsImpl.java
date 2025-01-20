@@ -8,8 +8,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ConnectionsImpl<T> implements Connections<T> {
     
-    private static ConnectionsImpl<?> instance;
-    
     private final Map<Integer, ConnectionHandler<T>> clients; //connection id's with their connection hansdlers
     private final Map<Integer, Map<String, String>> subscriptions; //connection id as a key, and map of subscription id (as key) with topics
     private final Map<String, String> users; //usernames with their passwords
@@ -18,24 +16,13 @@ public class ConnectionsImpl<T> implements Connections<T> {
     private final Map<String, List<Integer>> channels; //chanels and the connection ids that subscribe to them
 
 
-    private ConnectionsImpl() {
+    public ConnectionsImpl() {
         this.clients = new ConcurrentHashMap<>();
         this.subscriptions = new ConcurrentHashMap<>();
         this.users = new ConcurrentHashMap<>();
         this.loggedInUsers = new ConcurrentHashMap<>();
         this.activeConnections = ConcurrentHashMap.newKeySet();
         this.channels= new ConcurrentHashMap<>();
-    }
-
-    public static <T> ConnectionsImpl<T> getInstance() {
-        if (instance == null) {
-            synchronized (ConnectionsImpl.class) {
-                if (instance == null) {
-                    instance = new ConnectionsImpl<>();
-                }
-            }
-        }
-        return (ConnectionsImpl<T>) instance;
     }
     
     @Override
@@ -127,7 +114,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
             return users.get(username).equals(password); //check if the password fits
         } else {
             users.put(username, password); //create new username and password
-            loggedInUsers.put(username, connectionId);
+            loggedInUsers.putIfAbsent(username, connectionId);
             return true;
         }
     }

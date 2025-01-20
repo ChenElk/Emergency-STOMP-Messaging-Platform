@@ -1,12 +1,22 @@
 package bgu.spl.net.impl.stomp;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import bgu.spl.net.srv.Server;
 public class StompServer {
 
     public static void main(String[] args) {
-    
-        int port = Integer.parseInt(args[0]);
+        int port;
+        
+        try{
+            port =  Integer.parseInt(args[0]);
+        } catch(NumberFormatException e){
+            System.out.println("Port number "+args[0]+ " is invalid");
+            return;
+        }
+        
         String serverType = args[1].toLowerCase();
+        AtomicInteger connectionIdGenerator= new AtomicInteger(1);
 
         if (serverType.equals("tpc") ){
             Server.threadPerClient(
