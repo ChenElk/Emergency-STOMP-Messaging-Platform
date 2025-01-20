@@ -110,7 +110,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
                     channels.remove(channelRemoved);
             }
 
-            // Clean up the subscriptions map if no more subscriptions for the connection
+            //clean up the subscriptions map if no more subscriptions for the connection
             if (clientSubscriptions.isEmpty()) {
                 subscriptions.remove(connectionId);
             }
@@ -121,7 +121,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
     }
 
 
-    //check if the username and the password fits
+    //check if the username and the password fits, if there is no user, creates new one
     public boolean connect(String username, String password, Integer connectionId) {
         if (users.containsKey(username)) {
             return users.get(username).equals(password); //check if the password fits
