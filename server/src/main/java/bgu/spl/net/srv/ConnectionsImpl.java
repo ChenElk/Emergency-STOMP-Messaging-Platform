@@ -95,7 +95,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
             channels.get(topic).add(connectionId);
         }
     }
-
+    
     public String unsubscribe(int connectionId, String subscriptionId) {
         Map<String, String> clientSubscriptions = subscriptions.get(connectionId);
         
@@ -119,6 +119,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
         }
         return null;
     }
+
 
     //check if the username and the password fits
     public boolean connect(String username, String password, Integer connectionId) {
