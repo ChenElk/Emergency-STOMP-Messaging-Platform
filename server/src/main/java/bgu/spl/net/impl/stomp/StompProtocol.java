@@ -11,12 +11,14 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     private int connectionId;
     private ConnectionsImpl<String> connectionsInstance; 
     private boolean shouldTerminate;
+    private Frame frame;
 
     @Override
     public void start(int connectionId, Connections<String> connections) {
         this.connectionId = connectionId;
         this.connectionsInstance = ConnectionsImpl.getInstance();
         this.shouldTerminate = false;
+        this.frame= new Frame(connectionId);
     }
 
     @Override
@@ -25,22 +27,24 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         String command = lines[0].trim();
 
         if(command.equals("CONNECT"))
-            handleConnect(lines);
+            frame.handleConnect(lines);
         
         else if(command.equals("SEND"))
-            handleSend(lines);
+            frame.handleSend(lines);
 
         else if(command.equals("SUBSCRIBE"))
-            handleSubscribe(lines);
+            frame.handleSubscribe(lines);
         
         else if(command.equals("UNSUBSCRIBE"))
-            handleUnsubscribe(lines);
+            frame.handleUnsubscribe(lines);
         
-        else if(command.equals("DISCONNECT"))
-            handleDisconnect(lines);
+        else if(command.equals("DISCONNECT")){
+            frame.handleDisconnect(lines);
+            this.shouldTerminate= true;
+        }
         
         else
-          System.out.println("unknown command "+ command);  //need to send error?***********chen
+            System.out.println("unknown command "+ command); //maybe needs to delete ****chen
     }
 
     @Override
@@ -50,168 +54,5 @@ public class StompProtocol implements StompMessagingProtocol<String> {
 
     public int getConnectionId(){
         return connectionId;
-    }
-
-    private void handleConnect(String[] lines){
-        String version = extractHeader(lines, "accept-version");
-        String login = extractHeader(lines, "login");
-        String passcode = extractHeader(lines, "passcode");
-
-        if(version == null || login == null || passcode == null){
-            //sendError("Missing required headers"); what to do if the arguments not valid?**** chen
-            return;
-        }
-
-        //handle socket error************chen
-        if(connectionsInstance.clientLogedIn(connectionId)){
-            System.out.println("The client is already logged in, log out before trying again");
-            return;
-        }
-        
-        if(connectionsInstance.userLogedIn(login)){
-            sendError("User already logged in");
-            return;
-        }
-        
-        boolean connected = connectionsInstance.connect(login, passcode, getConnectionId());
-        if(!connected){
-            sendError("Wrong password");
-            return;
-        }
-        if(connected){
-            sendConnected(version);
-            System.out.println("Login successful");
-            return;
-        }
-        
-        else{
-            //figure out what to do**********chen
-        }
-    
-    }
-//********************* yarden
-    private void handleSend(String[] lines){
-        //find the destenation 
-        String destination = extractHeader(lines, "destination");
-
-        if (destination == null||destination.isEmpty()) {
-            //sendError("Missing 'destination' header in SEND frame"); what to do if the arguments not valid?**** chen
-            return;
-        }
-
-         // remove / from the destination (if its there)
-         if (destination.startsWith("/")) {
-            destination = destination.substring(1);
-        }
-
-         //reads *everything* that comes after an empty line (body)
-        int bodyStartIndex = 0;
-        for (int i = 0; i < lines.length; i++) {
-            if (lines[i].trim().isEmpty()) {
-                bodyStartIndex = i + 1;
-                break;
-            }
-        }
-
-        // Join the body lines
-        String body = String.join("\n", java.util.Arrays.copyOfRange(lines, bodyStartIndex, lines.length)).trim();
-
-
-        //if the body is empty
-        if (body.isEmpty()) {
-            sendError("Message body is empty in SEND frame");
-            return;
-        }
-
-
-        //send the message to all subscribed clients
-        connectionsInstance.send(destination, body);
-        System.out.println("Message sent to channel: " + destination);
-
-    }
-
-
-
-
-
-
-
-    private void handleSubscribe(String[] lines){
-        String destination = extractHeader(lines, "destination");
-        String receiptId = extractHeader(lines, "receipt");
-        String subId = extractHeader(lines, "id");
-
-        if (destination == null || receiptId == null) {
-            //sendError("Missing required headers (destination or id) in SUBSCRIBE frame"); what to do if the arguments not valid?**** chen
-            return;
-        }
-
-        //cut the '/'
-        if (destination.startsWith("/")) {
-            destination = destination.substring(1);
-        }
-
-        connectionsInstance.subscribe(getConnectionId(), destination, subId);
-        sendReceipt(Integer.parseInt(receiptId));
-        System.out.println("Joined channel " + destination);
-
-    }
-//****************************** yarden
-    private void handleUnsubscribe(String[] lines){
-        String subId = extractHeader(lines, "id");
-        String receiptId = extractHeader(lines, "receipt");
-
-        //if id was null
-        if (subId == null) {
-            // sendError("Missing 'id' header in UNSUBSCRIBE frame"); yarden *****************
-            return;
-        }
-        
-        String channel = connectionsInstance.unsubscribe(connectionId, subId);
-        if (receiptId != null) {
-            sendReceipt(Integer.parseInt(receiptId));
-            System.out.println("Exited channel: " + channel);
-        }
-        else{
-           // System.out.println("receipt is invalid"); yarden*******
-        }
-    }
-    
-    private void handleDisconnect(String[] lines){
-        String receiptId = extractHeader(lines, "receipt");
-        
-        if (receiptId == null) {
-            //sendError("Missing required receipt header in DISCONNECT frame"); what to do if the arguments not valid?**** chen
-            return;
-        }
-
-        connectionsInstance.disconnect(getConnectionId());
-        sendReceipt(Integer.parseInt(receiptId));
-        shouldTerminate = true;
-    }
-
-
-    private void sendError(String message) {
-        String errorFrame = "ERROR\nmessage:" + message + "\n\n\u0000";
-        connectionsInstance.send(getConnectionId(), errorFrame);
-    }
-
-    private void sendConnected(String version) {
-        String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
-        connectionsInstance.send(getConnectionId(), connectedFrame);
-    }
-
-    private void sendReceipt(int receiptId) {
-        String receiptFrame = "RECEIPT \nreceipt-id: " + receiptId + "\n\n\u0000";
-        connectionsInstance.send(getConnectionId(), receiptFrame);
-    }
-
-    private String extractHeader(String[] lines, String headerName) {
-        for (String line : lines) {
-            if (line.startsWith(headerName + ":")) {
-                return line.substring(headerName.length() + 1).trim();
-            }
-        }
-        return null; //header not found
     }
 }

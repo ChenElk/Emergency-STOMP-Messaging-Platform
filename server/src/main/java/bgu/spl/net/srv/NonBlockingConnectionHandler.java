@@ -37,7 +37,7 @@ public class NonBlockingConnectionHandler<T> implements ConnectionHandler<T> {
 
         boolean success = false;
         try {
-            success = chan.read(buf) != -1;
+            success = chan.read(buf) != -1; //connection is still active
         } catch (IOException ex) {
             ex.printStackTrace();
         }
@@ -118,6 +118,8 @@ public class NonBlockingConnectionHandler<T> implements ConnectionHandler<T> {
 
     @Override
     public void send(T msg) {
-        //IMPLEMENT IF NEEDED
+        byte[] encodedMessage = encdec.encode(msg);
+        writeQueue.add(ByteBuffer.wrap(encodedMessage));
+        reactor.updateInterestedOps(chan, SelectionKey.OP_WRITE);
     }
 }
