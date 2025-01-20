@@ -11,14 +11,12 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     private int connectionId;
     private ConnectionsImpl<String> connectionsInstance; 
     private boolean shouldTerminate;
-    private Map<String, String> subscriptions; //stores subscriptions by ID
 
     @Override
     public void start(int connectionId, Connections<String> connections) {
         this.connectionId = connectionId;
-        this.connectionsInstance = ConnectionsImpl.getInstance();;
+        this.connectionsInstance = ConnectionsImpl.getInstance();
         this.shouldTerminate = false;
-        this.subscriptions = new HashMap<>();
     }
 
     @Override
@@ -97,11 +95,12 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         String destination = extractHeader(lines, "destination");
 
         if (destination == null) {
-            sendError("Missing 'destination' header in SEND frame");
+            //sendError("Missing 'destination' header in SEND frame"); what to do if the arguments not valid?**** chen
             return;
         }
 
-        //read what comes after an empty line (body)
+        String body= "";
+    /*     //read what comes after an empty line (body)
         StringBuilder bodyBuilder = new StringBuilder();
         boolean reachedBody = false;
         for (String line : lines) {
@@ -119,7 +118,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
             sendError("Message body is empty in SEND frame");
             return;
         }
-
+    */
         // remove / from the destination (if its there)
         if (destination.startsWith("/")) {
             destination = destination.substring(1);

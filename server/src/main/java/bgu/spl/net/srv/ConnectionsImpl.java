@@ -96,24 +96,28 @@ public class ConnectionsImpl<T> implements Connections<T> {
         }
     }
 
-    public void unsubscribe(int connectionId, String channel, String subscriptionId) {
+    public String unsubscribe(int connectionId, String subscriptionId) {
         Map<String, String> clientSubscriptions = subscriptions.get(connectionId);
         
+        
         if (clientSubscriptions != null) {
-            String removed= clientSubscriptions.remove(subscriptionId);
-            if( removed!=null && channels.containsKey(channel)){
-                List<Integer> subscribers = channels.get(channel);
+            String channelRemoved= clientSubscriptions.remove(subscriptionId);
+            if( channelRemoved!=null && channels.containsKey(channelRemoved)){
+                List<Integer> subscribers = channels.get(channelRemoved);
                 subscribers.remove(Integer.valueOf(connectionId));
 
                 if(subscribers.isEmpty())
-                    channels.remove(channel);
+                    channels.remove(channelRemoved);
             }
 
             // Clean up the subscriptions map if no more subscriptions for the connection
             if (clientSubscriptions.isEmpty()) {
                 subscriptions.remove(connectionId);
             }
+
+            return channelRemoved;
         }
+        return null;
     }
 
     //check if the username and the password fits
