@@ -94,41 +94,47 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         //find the destenation 
         String destination = extractHeader(lines, "destination");
 
-        if (destination == null) {
+        if (destination == null||destination.isEmpty()) {
             //sendError("Missing 'destination' header in SEND frame"); what to do if the arguments not valid?**** chen
             return;
         }
 
-        String body= "";
-    /*     //read what comes after an empty line (body)
-        StringBuilder bodyBuilder = new StringBuilder();
-        boolean reachedBody = false;
-        for (String line : lines) {
-            if (line.trim().isEmpty()) {
-                reachedBody = true;
-                continue;
-            }
-            if (reachedBody) {
-                bodyBuilder.append(line).append("\n");
+         // remove / from the destination (if its there)
+         if (destination.startsWith("/")) {
+            destination = destination.substring(1);
+        }
+
+         //reads *everything* that comes after an empty line (body)
+        int bodyStartIndex = 0;
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].trim().isEmpty()) {
+                bodyStartIndex = i + 1;
+                break;
             }
         }
-        String body = bodyBuilder.toString().trim();
+
+        // Join the body lines
+        String body = String.join("\n", java.util.Arrays.copyOfRange(lines, bodyStartIndex, lines.length)).trim();
+
+
         //if the body is empty
         if (body.isEmpty()) {
             sendError("Message body is empty in SEND frame");
             return;
         }
-    */
-        // remove / from the destination (if its there)
-        if (destination.startsWith("/")) {
-            destination = destination.substring(1);
-        }
 
-        // send the message to all subscribed clients
+
+        //send the message to all subscribed clients
         connectionsInstance.send(destination, body);
         System.out.println("Message sent to channel: " + destination);
 
     }
+
+
+
+
+
+
 
     private void handleSubscribe(String[] lines){
         String destination = extractHeader(lines, "destination");
