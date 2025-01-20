@@ -90,8 +90,43 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         }
     
     }
-
+//********************* yarden
     private void handleSend(String[] lines){
+        //find the destenation 
+        String destination = extractHeader(lines, "destination");
+
+        if (destination == null) {
+            sendError("Missing 'destination' header in SEND frame");
+            return;
+        }
+
+        //read what comes after an empty line (body)
+        StringBuilder bodyBuilder = new StringBuilder();
+        boolean reachedBody = false;
+        for (String line : lines) {
+            if (line.trim().isEmpty()) {
+                reachedBody = true;
+                continue;
+            }
+            if (reachedBody) {
+                bodyBuilder.append(line).append("\n");
+            }
+        }
+        String body = bodyBuilder.toString().trim();
+        //if the body is empty
+        if (body.isEmpty()) {
+            sendError("Message body is empty in SEND frame");
+            return;
+        }
+
+        // remove / from the destination (if its there)
+        if (destination.startsWith("/")) {
+            destination = destination.substring(1);
+        }
+
+        // send the message to all subscribed clients
+        connectionsInstance.send(destination, body);
+        System.out.println("Message sent to channel: " + destination);
 
     }
 
@@ -114,9 +149,27 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         System.out.println("Joined channel " + destination);
 
     }
-
+//****************************** yarden
     private void handleUnsubscribe(String[] lines){
+        String subId = extractHeader(lines, "id");
+        String receiptId = extractHeader(lines, "receipt");
 
+        //if id was null
+        if (subId == null) {
+            sendError("Missing 'id' header in UNSUBSCRIBE frame");
+            return;
+        }
+        if (subscriptions.containsKey(subId)) {
+            String channel = subscriptions.remove(subId);
+            connectionsInstance.unsubscribe(connectionId, channel, subId);
+            System.out.println("Unsubscribed from channel: " + channel);
+            if (receiptId != null) {
+                sendReceipt(Integer.parseInt(receiptId));
+            }
+        } else {
+            sendError("Subscription ID not found: " + subId);
+        }
+    
     }
     
     private void handleDisconnect(String[] lines){
