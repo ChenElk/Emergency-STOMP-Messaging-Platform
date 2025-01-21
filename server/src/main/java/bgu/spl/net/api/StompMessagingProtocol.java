@@ -2,6 +2,7 @@
 package bgu.spl.net.api;
 
 import bgu.spl.net.srv.Connections;
+import bgu.spl.net.srv.ConnectionHandler;
 
 public interface StompMessagingProtocol<T>  extends MessagingProtocol<T> {
 	/**
@@ -16,4 +17,7 @@ public interface StompMessagingProtocol<T>  extends MessagingProtocol<T> {
      * @return true if the connection should be terminated
      */
     boolean shouldTerminate();
+
+    @Override
+    void setConnectionHandler(ConnectionHandler<T> handler);
 }

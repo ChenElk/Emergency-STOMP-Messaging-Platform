@@ -10,6 +10,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
     private boolean shouldTerminate;
     private Frame frame;
     private ConnectionsImpl<String> connectionsInstance;
+    private ConnectionHandler<String> handler;
 
     @Override
     public void start(int connectionId, Connections<String> connections) {
@@ -17,29 +18,20 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         this.shouldTerminate = false;
         this.frame= new Frame(connectionId, connections);
         this.connectionsInstance= (ConnectionsImpl<String>) connections;
+        this.handler= null;
+        
 
         System.out.println("Protocol started for connectionId: " + connectionId); //for debug **** chen delete
-
-        while(!shouldTerminate){
-            try{
-               ConnectionHandler<String> handler = connectionsInstance.getHandler(connectionId); 
-               if(handler!=null){
-
-               }
-            } catch (Exception e) {
-                e.printStackTrace();
-                break;
-            }
-        }
     }
 
     @Override
     public void process(String msg) {
+        System.out.println("Processing message: " + msg);
         String[] lines = msg.split("\n");
         String command = lines[0].trim();
 
         if(command.equals("CONNECT"))
-            frame.handleConnect(lines);
+            frame.handleConnect(lines, handler);
         
         else if(command.equals("SEND"))
             frame.handleSend(lines);
@@ -66,5 +58,14 @@ public class StompProtocol implements StompMessagingProtocol<String> {
 
     public int getConnectionId(){
         return connectionId;
+    }
+
+    @Override
+    public void setConnectionHandler(ConnectionHandler<String> handler){
+        this.handler = handler;
+    }
+
+    public ConnectionHandler<String> getConnectionHandler(){
+        return handler;
     }
 }

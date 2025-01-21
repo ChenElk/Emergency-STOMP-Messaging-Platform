@@ -25,8 +25,12 @@ public class StompEncoderDecoder implements MessageEncoderDecoder<String> {
 
     @Override
     public byte[] encode(String message) {
+        String framedMessage= message;
 
-        String framedMessage = message + NULL_CHAR;    
+        if(!message.endsWith("\u0000")){
+            framedMessage = message + NULL_CHAR;
+        }
+            
         return framedMessage.getBytes(StandardCharsets.UTF_8);
     }
 

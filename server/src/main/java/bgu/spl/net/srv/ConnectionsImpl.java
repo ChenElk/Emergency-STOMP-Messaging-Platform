@@ -28,7 +28,9 @@ public class ConnectionsImpl<T> implements Connections<T> {
     @Override
     public boolean send(int connectionId, T msg) {
         ConnectionHandler<T> handler = clients.get(connectionId); //recieved the connection handler of this client
+        System.out.println("sending within the connection handler fot connection id: " +connectionId);
         if (handler != null) {
+            System.out.println("handler isnt null, sending the message");
             handler.send(msg);
             return true; //client connected
         }
@@ -69,6 +71,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
     }
 
     public void addConnection(int connectionId, ConnectionHandler<T> handler) {
+        System.out.println("adding the connection id with its handler");
         clients.put(connectionId, handler);
         activeConnections.add(connectionId);
     }
@@ -113,18 +116,15 @@ public class ConnectionsImpl<T> implements Connections<T> {
         if (users.containsKey(username)) {
             if(users.get(username).equals(password)){ //check if the password fits
                 loggedInUsers.putIfAbsent(username, connectionId);
-                System.out.println("method 6"); //just for debugging, delete after chen***
                 return true;
             } 
             else{
-                System.out.println("method 6"); //just for debugging, delete after chen***
                 return false;
             }
                 
         } else {
             users.put(username, password); //create new username and password
             loggedInUsers.putIfAbsent(username, connectionId);
-            System.out.println("method 7"); //just for debugging, delete after chen***
             return true;
         }
     }
