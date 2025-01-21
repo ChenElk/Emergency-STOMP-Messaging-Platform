@@ -1,13 +1,15 @@
 package bgu.spl.net.impl.stomp;
 import bgu.spl.net.srv.ConnectionsImpl;
+import bgu.spl.net.srv.Connections;
+
 
 public class Frame {
     private final int connectionId;
-    private final ConnectionsImpl<String> connectionsInstance;
+    private final Connections<String> connectionsInstance;
 
-    public Frame(int connectionId) {
+    public Frame(int connectionId, Connections<String> connections) {
         this.connectionId = connectionId;
-        this.connectionsInstance = ConnectionsImpl.getInstance();
+        this.connectionsInstance = connections;
     }
 
     public int getConnectionId(){
