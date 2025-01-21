@@ -20,31 +20,38 @@ public class Frame {
         String version = extractHeader(lines, "accept-version");
         String login = extractHeader(lines, "login");
         String passcode = extractHeader(lines, "passcode");
+        System.out.println("handle connect method. version: " + version+ ", login: " + login+ ", passcode: "+ passcode); //just for debugging, delete after chen***
 
 
         //handle socket error in the client************chen
         if(connectionsInstance.clientLogedIn(connectionId)){
             System.out.println("The client is already logged in, log out before trying again");
+            System.out.println("method 1"); //just for debugging, delete after chen***
             return;
         }
         
         if(connectionsInstance.userLogedIn(login)){
             sendError("User already logged in");
+            System.out.println("User already logged in: " + login); //just for debugging, delete after chen***
+            System.out.println("method 2"); //just for debugging, delete after chen***
             return;
         }
         
         boolean connected = connectionsInstance.connect(login, passcode, getConnectionId());
         if(!connected){
             sendError("Wrong password");
+            System.out.println("method 3"); //just for debugging, delete after chen***
             return;
         }
         if(connected){
             sendConnected(version);
             System.out.println("Login successful");
+            System.out.println("method 4"); //just for debugging, delete after chen***
             return;
         }
         
         else{
+            System.out.println("method 5"); //just for debugging, delete after chen***
             //figure out what to do**********chen
         }
     

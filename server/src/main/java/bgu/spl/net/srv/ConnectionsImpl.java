@@ -111,10 +111,20 @@ public class ConnectionsImpl<T> implements Connections<T> {
     //check if the username and the password fits, if there is no user, creates new one
     public boolean connect(String username, String password, Integer connectionId) {
         if (users.containsKey(username)) {
-            return users.get(username).equals(password); //check if the password fits
+            if(users.get(username).equals(password)){ //check if the password fits
+                loggedInUsers.putIfAbsent(username, connectionId);
+                System.out.println("method 6"); //just for debugging, delete after chen***
+                return true;
+            } 
+            else{
+                System.out.println("method 6"); //just for debugging, delete after chen***
+                return false;
+            }
+                
         } else {
             users.put(username, password); //create new username and password
             loggedInUsers.putIfAbsent(username, connectionId);
+            System.out.println("method 7"); //just for debugging, delete after chen***
             return true;
         }
     }
@@ -127,4 +137,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
         return loggedInUsers.containsKey(username);
     }
 
+    public ConnectionHandler<T> getHandler(Integer connectionId){
+        return clients.get(connectionId);
+    }
 }

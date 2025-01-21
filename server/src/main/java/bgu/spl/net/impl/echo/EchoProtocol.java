@@ -1,4 +1,4 @@
-package bgu.spl.net.impl.echo;
+/*package bgu.spl.net.impl.echo;
 
 import bgu.spl.net.api.MessagingProtocol;
 import bgu.spl.net.srv.Connections;
@@ -29,4 +29,4 @@ public class EchoProtocol implements MessagingProtocol<String> {
     public boolean shouldTerminate() {
         return shouldTerminate;
     }
-}
+} */

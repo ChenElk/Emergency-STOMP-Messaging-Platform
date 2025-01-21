@@ -1,10 +1,10 @@
-package bgu.spl.net.impl.rci;
+/*package bgu.spl.net.impl.rci;
 
 import bgu.spl.net.api.MessagingProtocol;
 import bgu.spl.net.srv.Connections;
 
 import java.io.Serializable;
-
+ 
 public class RemoteCommandInvocationProtocol<T> implements MessagingProtocol<Serializable> {
 
     private T arg;
@@ -28,4 +28,4 @@ public class RemoteCommandInvocationProtocol<T> implements MessagingProtocol<Ser
         return false;
     }
 
-}
+}*/

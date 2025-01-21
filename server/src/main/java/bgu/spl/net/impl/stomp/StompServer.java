@@ -8,6 +8,7 @@ import bgu.spl.net.srv.Server;
 public class StompServer {
 
     public static void main(String[] args) {
+        System.out.println("the server in the main method");
         int port;
         
         try{
