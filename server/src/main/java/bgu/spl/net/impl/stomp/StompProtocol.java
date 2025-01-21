@@ -2,23 +2,17 @@ package bgu.spl.net.impl.stomp;
 
 import bgu.spl.net.api.StompMessagingProtocol;
 import bgu.spl.net.srv.Connections;
-import bgu.spl.net.srv.ConnectionsImpl;
-
-//import java.util.HashMap;
-//import java.util.Map;
 
 public class StompProtocol implements StompMessagingProtocol<String> {
     private int connectionId;
-    private ConnectionsImpl<String> connectionsInstance; 
     private boolean shouldTerminate;
     private Frame frame;
 
     @Override
     public void start(int connectionId, Connections<String> connections) {
         this.connectionId = connectionId;
-        this.connectionsInstance = ConnectionsImpl.getInstance();
         this.shouldTerminate = false;
-        this.frame= new Frame(connectionId);
+        this.frame= new Frame(connectionId, connections);
     }
 
     @Override

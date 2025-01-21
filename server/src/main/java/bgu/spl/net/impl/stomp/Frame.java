@@ -5,11 +5,11 @@ import bgu.spl.net.srv.Connections;
 
 public class Frame {
     private final int connectionId;
-    private final Connections<String> connectionsInstance;
+    private final ConnectionsImpl<String> connectionsInstance;
 
     public Frame(int connectionId, Connections<String> connections) {
         this.connectionId = connectionId;
-        this.connectionsInstance = connections;
+        this.connectionsInstance = (ConnectionsImpl<String>) connections;
     }
 
     public int getConnectionId(){

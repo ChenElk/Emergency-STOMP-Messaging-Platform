@@ -23,18 +23,27 @@ public class StompServer {
 
         if (serverType.equals("tpc") ){
             Server.threadPerClient(
-                    port,
-                    StompProtocol::new,
-                    StompEncoderDecoder::new
-            ).serve();
+                port,
+                () -> {
+                    StompProtocol protocol = new StompProtocol(); //create new protocol and start it
+                    protocol.start(connectionIdGenerator.incrementAndGet(), connections);
+                    return protocol;
+                },
+                StompEncoderDecoder::new
+        ).serve();
 
         }
         else if (serverType.equals("reactor")) {
+
             int numOfThreads = Runtime.getRuntime().availableProcessors();
             Server.reactor(
                     numOfThreads,
                     port,
-                    StompProtocol::new,
+                    () -> {
+                        StompProtocol protocol = new StompProtocol(); //create new protocol and start it
+                        protocol.start(connectionIdGenerator.incrementAndGet(), connections);
+                        return protocol;
+                    },
                     StompEncoderDecoder::new
             ).serve();
 
