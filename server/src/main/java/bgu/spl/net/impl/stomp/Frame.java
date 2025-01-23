@@ -22,39 +22,26 @@ public class Frame {
         String login = extractHeader(lines, "login");
         String passcode = extractHeader(lines, "passcode");
 
+        //handle socket error and client already logged in in the client************chen
+        String connect= connectionsInstance.connect(login, passcode, getConnectionId());
 
-        //handle socket error in the client************chen
-        if(connectionsInstance.clientLogedIn(connectionId)){
-            System.out.println("The client is already logged in, log out before trying again");
+        if(connect.equals("already logged in")){
+            sendError("User already logged in", -1);
             return;
         }
         
-        if(connectionsInstance.userLogedIn(login)){
-            sendError("User already logged in");
-            System.out.println("User already logged in: " + login); //just for debugging, delete after chen***
-            return;
+        //if the password is incorrect
+        if(connect.equals("wrong password")){
+            sendError("Wrong password", -1);
+            return; 
         }
-        
-        boolean connected = connectionsInstance.connect(login, passcode, getConnectionId());
-        if(!connected){
-            sendError("Wrong password");
-            return;
-        }
-        if(connected){
-            //sendConnected(version);
+        //the login success
+        if(connect.equals("login success")){
             connectionsInstance.addConnection(connectionId, handler);
-            String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
-            System.out.println("in frame class- sending connected frame: "+ connectedFrame);
-            connectionsInstance.send(getConnectionId(), connectedFrame);
-
+            sendConnected(version);
             System.out.println("Login successful");
             return;
         }
-        
-        else{
-            //figure out what to do**********chen
-        }
-    
     }
 
     public void handleSend(String[] lines) {
@@ -65,6 +52,81 @@ public class Frame {
             destination = destination.substring(1);
         }
     
+        //if the user is not subscribed to this topic
+        if(!connectionsInstance.isUserInTopic(connectionId, destination)){
+            String errorMsg= "The user is not subscribed to " + destination;
+            sendError(errorMsg, -1);
+            //disconnect the server***chen
+        }
+
+        else{
+            sendMessage(destination, lines);
+        }
+    }
+
+
+    public void handleSubscribe(String[] lines){
+        String destination = extractHeader(lines, "destination");
+        String receiptId = extractHeader(lines, "receipt");
+        String subId = extractHeader(lines, "id");
+
+        //cut the '/'
+        if (destination.startsWith("/")) {
+            destination = destination.substring(1);
+        }
+
+        if(connectionsInstance.subscribe(getConnectionId(), destination, subId)){
+            sendReceipt(Integer.parseInt(receiptId));
+            System.out.println("Joined channel " + destination);
+        }
+
+        else{
+             //send error?***** chen
+        }
+        
+    }
+
+    public void handleUnsubscribe(String[] lines){
+        String subId = extractHeader(lines, "id");
+        String receiptId = extractHeader(lines, "receipt");
+        
+        String channel = connectionsInstance.unsubscribe(connectionId, subId);
+        if(channel!= null){
+            sendReceipt(Integer.parseInt(receiptId));
+        System.out.println("Exited channel: " + channel);
+        }
+        else{
+            //send error??****** chen
+        }
+        
+    }
+    
+    public void handleDisconnect(String[] lines){
+        String receiptId = extractHeader(lines, "receipt");
+
+        connectionsInstance.disconnect(getConnectionId());
+        sendReceipt(Integer.parseInt(receiptId));
+    }
+
+
+    public void sendError(String message, int receiptId) {
+        String errorFrame = "ERROR\n";
+        
+        //if no need to add a receipt header
+        if(receiptId != -1)
+            errorFrame= errorFrame+ "receipt-id: "+ receiptId + "\n" ;
+
+        errorFrame= errorFrame+ "message:" + message + "\n\n\u0000";
+        
+        connectionsInstance.send(getConnectionId(), errorFrame);
+    }
+
+    public void sendConnected(String version) {
+        String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
+        connectionsInstance.send(getConnectionId(), connectedFrame);
+    }
+
+    public void sendMessage(String topic, String[] lines) {
         // extract everything after the blank line
         StringBuilder bodyBuilder = new StringBuilder();
         boolean isBody = false;
@@ -83,54 +145,9 @@ public class Frame {
         body = body + "\u0000";
     
         //send the message to all subscribers of the destination
-        connectionsInstance.send(destination, body);
+        connectionsInstance.send(topic, body);
     
-        System.out.println("Message sent to channel: " + destination); //just for debug, needs to delete
-    }
-
-
-    public void handleSubscribe(String[] lines){
-        String destination = extractHeader(lines, "destination");
-        String receiptId = extractHeader(lines, "receipt");
-        String subId = extractHeader(lines, "id");
-
-        //cut the '/'
-        if (destination.startsWith("/")) {
-            destination = destination.substring(1);
-        }
-
-        connectionsInstance.subscribe(getConnectionId(), destination, subId);
-        sendReceipt(Integer.parseInt(receiptId));
-        System.out.println("Joined channel " + destination);
-
-    }
-
-    public void handleUnsubscribe(String[] lines){
-        String subId = extractHeader(lines, "id");
-        String receiptId = extractHeader(lines, "receipt");
-        
-        String channel = connectionsInstance.unsubscribe(connectionId, subId);
-        sendReceipt(Integer.parseInt(receiptId));
-        System.out.println("Exited channel: " + channel);
-    }
-    
-    public void handleDisconnect(String[] lines){
-        String receiptId = extractHeader(lines, "receipt");
-
-        connectionsInstance.disconnect(getConnectionId());
-        sendReceipt(Integer.parseInt(receiptId));
-    }
-
-
-    public void sendError(String message) {
-        String errorFrame = "ERROR\nmessage:" + message + "\n\n\u0000";
-        connectionsInstance.send(getConnectionId(), errorFrame);
-    }
-
-    public void sendConnected(String version) {
-        String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
-        System.out.println("in frame class- sending connected frame: "+ connectedFrame);
-        connectionsInstance.send(getConnectionId(), connectedFrame);
+        System.out.println("Message sent to channel: " + topic); //just for debug, needs to delete
     }
 
     public void sendReceipt(int receiptId) {

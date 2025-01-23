@@ -26,6 +26,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
 
     @Override
     public void process(String msg) {
+        System.out.println("PROCESS IN STOMPPROTOCOL************************");
         System.out.println("Processing message: " + msg);
         String[] lines = msg.split("\n");
         String command = lines[0].trim();
