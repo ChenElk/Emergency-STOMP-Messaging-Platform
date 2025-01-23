@@ -19,7 +19,7 @@ public class StompServer {
         }
 
         String serverType = args[1].toLowerCase();
-        AtomicInteger connectionIdGenerator= new AtomicInteger(1);
+        AtomicInteger connectionIdGenerator= new AtomicInteger(0);
         Connections<String> connections= new ConnectionsImpl<>();
 
         if (serverType.equals("tpc") ){
