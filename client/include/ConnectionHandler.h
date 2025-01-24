@@ -21,9 +21,6 @@ public:
 	// Connect to the remote machine
 	bool connect();
 
-	//new method, needs to be implemented
-	bool disconnect();
-
 	// Read a fixed number of bytes from the server - blocking.
 	// Returns false in case the connection is closed before bytesToRead bytes can be read.
 	bool getBytes(char bytes[], unsigned int bytesToRead);
