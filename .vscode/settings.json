@@ -63,13 +63,15 @@
         "variant": "cpp",
         "compare": "cpp",
         "concepts": "cpp",
+        "unordered_set": "cpp",
         "algorithm": "cpp",
         "iterator": "cpp",
         "memory_resource": "cpp",
         "random": "cpp",
         "ranges": "cpp",
         "stop_token": "cpp",
-        "cinttypes": "cpp"
+        "cinttypes": "cpp",
+        "*.ipp": "cpp"
     },
     "makefile.makefilePath": "client/",
     "C_Cpp.errorSquiggles": "disabled"

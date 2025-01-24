@@ -106,23 +106,3 @@ void ConnectionHandler::close() {
 		std::cout << "closing failed: connection already closed" << std::endl;
 	}
 }
-
-void ConnectionHandler::disconnect(){//not sure about this implementation****************************************************
- try {
-        //construct and send the disconnect frame
-        std::string disconnectFrame = "DISCONNECT\n\n";
-        if (!sendFrameAscii(disconnectFrame, '\0')) {
-            std::cerr << "Failed to send DISCONNECT frame." << std::endl;
-            return;
-        }
-
-        std::cout << "DISCONNECT frame sent successfully." << std::endl;
-
-        //close the socket
-        close();
-        std::cout << "Connection closed successfully." << std::endl;
-    } catch (const std::exception &e) {
-        std::cerr << "Error during disconnect: " << e.what() << std::endl;
-    }
-	
-}
