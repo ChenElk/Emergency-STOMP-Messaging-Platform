@@ -12,6 +12,6 @@ public:
     StompProtocol();
 
 
-
+    void resetProtocol();
 
 };

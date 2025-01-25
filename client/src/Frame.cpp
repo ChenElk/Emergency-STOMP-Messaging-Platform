@@ -42,11 +42,7 @@ string Frame::getBody() const {
 string Frame::serialize() const {
     ostringstream oss;
 }
-<<<<<<< HEAD
-
-=======
->>>>>>> 229f3921f72aad5f116188bdbd2d5f96a7d9b875
-static string Frame::ConnectFrame(string username, string password){
+static string& Frame::ConnectFrame(string username, string password){
         string connectFrame = "CONNECT\n"+ 
         "accept-version: " + "1.2\n" +
         "host: "+ "stomp.cs.bgu.ac.il\n" +
@@ -55,10 +51,7 @@ static string Frame::ConnectFrame(string username, string password){
 	return connectFrame;
 }
 
-<<<<<<< HEAD
-
-=======
-static string Frame::SubscribeFrame(string destination, int id, int recipt){
+static string& Frame::SubscribeFrame(string destination, int id, int recipt){
         string SubscribeFrame = "SUBSCRIBE\n"+ 
         "destination: /" + destination +"\n" +
         "id: "+ id +"\n" +
@@ -66,15 +59,14 @@ static string Frame::SubscribeFrame(string destination, int id, int recipt){
 	return SubscribeFrame;
 }
 
-static string Frame::UnsubscribeFrame(int id, int recipt){
+static string& Frame::UnsubscribeFrame(int id, int recipt){
         string UnSubscribeFrame = "UNSUBSCRIBE\n"+ 
         "id: "+ id +"\n" +
         "recipt: "+recipt+"\n\n" +'\0';
 	return UnSubscribeFrame;
 }
-static string Frame::DisconnectFrame(int recipt){
+static string& Frame::DisconnectFrame(int recipt){
         string DisConnectFrame = "DISCONNECT\n"+ 
         "recipt: "+recipt+"\n\n" +'\0';
 	return UnSubscribeFrame;
 }
->>>>>>> 229f3921f72aad5f116188bdbd2d5f96a7d9b875
