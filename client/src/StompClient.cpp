@@ -35,12 +35,12 @@ int main(int argc, char *argv[]) {
 
     //creat threads
 	//figure out what to pass**********************chen
-    thread socketThread(&CommandHandler::handleServerResponses, &commandHandler);
+    //thread socketThread(&CommandHandler::handleServerResponses, &commandHandler);
 
 
-    //thread inputThread(handleUserInput, ref(connectionHandler)); /*******according to dan not needed***** */
+    thread inputThread(&CommandHandler::handleUserInput, ref(connectionHandler));
 
-    CommandHandler.handleUserInput(host);
+    CommandHandler.handleServerResponses(ref(connectionHandler), host);
 
     //wait for ending threads
     socketThread.join();

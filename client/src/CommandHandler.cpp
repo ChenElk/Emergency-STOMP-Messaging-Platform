@@ -68,15 +68,5 @@ void CommandHandler::handleServerResponses(ConnectionHandler& connectionHandler,
 }
 
     void CommandHandler::login(const string& username, const string& password){
-        
-         string hostPort, username, password;
-        iss >> hostPort >> username >> password;
-
-        frame.setCommand("CONNECT");
-        frame.addHeader("accept-version", "1.2");
-        frame.addHeader("host", "stomp.cs.bgu.ac.il");
-        frame.addHeader("login", username);
-        frame.addHeader("passcode", password);
-        incremeantAndGetReciptId();
-        setUsername(username);
+     
     }
