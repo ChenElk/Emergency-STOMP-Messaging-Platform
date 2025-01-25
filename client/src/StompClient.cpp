@@ -1,4 +1,11 @@
+#include <iostream>
+#include <thread>
+#include <atomic>
+#include "ConnectionHandler.h"
+#include "CommandHandler.h"
+
 using namespace std;
+
 
 int main(int argc, char *argv[]) {
 	
@@ -11,6 +18,8 @@ int main(int argc, char *argv[]) {
     string host = argv[1];
     short port = stoi(argv[2]);
 
+    atomic<bool> isConnected(true);
+
 	//create a connection handler
     ConnectionHandler connectionHandler(host, port);
 
@@ -21,15 +30,23 @@ int main(int argc, char *argv[]) {
     }
 
     cout << "Connected to STOMP server at " << host << ":" << port << endl;
+    //create commandHandler /********yarden**** */
+    CommandHandler commandHandler(connectionHandler, isConnected);
 
     //creat threads
 	//figure out what to pass**********************chen
-    thread socketThread(handleServerResponses, ref(connectionHandler));
-    thread inputThread(handleUserInput, ref(connectionHandler));
+    thread socketThread(&CommandHandler::handleServerResponses, &commandHandler);
+
+
+    //thread inputThread(handleUserInput, ref(connectionHandler)); /*******according to dan not needed***** */
+
+    CommandHandler.handleUserInput(host);
 
     //wait for ending threads
     socketThread.join();
-    inputThread.join();
+
+
+    //inputThread.join();/**********not needed according to dan************* */
 
     cout << "Client shut down gracefully." << endl;
     return 0;
