@@ -30,8 +30,11 @@ public:
 
     // Serialization and Parsing
     string serialize() const;
-
-    //static Frame parse(const string &rawFrame); // Parse a raw frame string into a Frame object
+//
+static string ConnectFrame(string username, string password);
+static string SubscribeFrame(string destination, int id, int recipt);
+static string UnsubscribeFrame(int id, int recipt);
+static string DisConnectFrame(int recipt);
 };
 
 #endif FRAME_H

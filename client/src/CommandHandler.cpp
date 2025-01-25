@@ -32,19 +32,19 @@ void CommandHandler::handleUserInput(const string& host) {
         inputStream >> firstWord;
 
 //need to implement
-        if (input == "login"){
+        if (command == "login"){
             login
         }
 
-        if (input == "logout")
+        if (command == "logout")
 
-        if (input == "join")
+        if (command == "join")
 
-        if (input == "exit")   
+        if (command == "exit")   
 
-        if (input == "summary")
+        if (command == "summary")
 
-        if (input == "report")
+        if (command == "report")
 
 
         if (!connectionHandler.sendLine(command)) {
