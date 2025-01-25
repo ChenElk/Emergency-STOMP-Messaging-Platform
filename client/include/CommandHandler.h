@@ -27,24 +27,18 @@ private:
     ConnectionHandler& connectionHandler;
     atomic<bool>& isConnected; //added this to track connection to server/***************yarden*************** */ 
 
-
-    //vector<string> split(const string& input, char delimiter);
-    //void sendFrame(const string& frame);
-
 public:
     //constructor
     CommandHandler(ConnectionHandler& connectionHandler, atomic<bool>& isConnected);
 
-    // Main command handling
+    //main command handling
     void handleUserInput(const string& host);
-    void handleServerResponses();//added this /*********yarden************** */
 
-    // Command-specific logic
     void login(const string& username, const string& password);
     void subscribe(const string& channelName);
     void unsubscribe(const string& channelName);
     void reportEvent(const string& filePath);
-    void summarize(const string& channelName, const string& username, const string& filePath);
+    void summary(const string& channelName, const string& username, const string& filePath);
     void logout();
 };
 

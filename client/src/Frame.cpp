@@ -42,3 +42,14 @@ string Frame::getBody() const {
 string Frame::serialize() const {
     ostringstream oss;
 }
+
+static string Frame::ConnectFrame(string username, string password){
+        string connectFrame = "CONNECT\n"+ 
+        "accept-version: " + "1.2\n" +
+        "host: "+ "stomp.cs.bgu.ac.il\n" +
+        "login: "+username+
+        "passcode: "+password+ "\n\n" +'\0';
+	return connectFrame;
+}
+
+
