@@ -25,7 +25,7 @@ private:
     atomic<int> messageGenerator{1}; //generator for message IDs /***********chen */
     atomic<int> subscriptionGenerator{1}; // generator for subscription IDs *************maybe unecessary
     ConnectionHandler& connectionHandler;
-    std::atomic<bool>& isConnected; //added this to track connection to server/***************yarden*************** */ 
+    atomic<bool>& isConnected; //added this to track connection to server/***************yarden*************** */ 
 
 
     //vector<string> split(const string& input, char delimiter);
@@ -33,7 +33,7 @@ private:
 
 public:
     //constructor
-    CommandHandler(ConnectionHandler& connectionHandler, std::atomic<bool>& isConnected);
+    CommandHandler(ConnectionHandler& connectionHandler, atomic<bool>& isConnected);
 
     // Main command handling
     void handleUserInput(const string& host);

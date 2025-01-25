@@ -14,7 +14,7 @@ private:
 
 public:
     // Constructors
-    Frame(const std::string &cmd = ""); // Default constructor with optional command
+    Frame(const string &cmd = ""); // Default constructor with optional command
 
 
 
@@ -22,7 +22,7 @@ public:
     void setCommand(const string &cmd);
     string getCommand() const;
 
-    void addHeader(const string &key, const std::string &value);
+    void addHeader(const string &key, const string &value);
     string getHeader(const string &key) const;
 
     void setBody(const string &body);

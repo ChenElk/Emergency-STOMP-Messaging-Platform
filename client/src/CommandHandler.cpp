@@ -32,7 +32,9 @@ void CommandHandler::handleUserInput(const string& host) {
         inputStream >> firstWord;
 
 //need to implement
-        if (input == "login")
+        if (input == "login"){
+            login
+        }
 
         if (input == "logout")
 
@@ -64,3 +66,17 @@ void CommandHandler::handleServerResponses(ConnectionHandler& connectionHandler,
         cout << "Server response: " << response << endl;
     }
 }
+
+    void CommandHandler::login(const string& username, const string& password){
+        
+         string hostPort, username, password;
+        iss >> hostPort >> username >> password;
+
+        frame.setCommand("CONNECT");
+        frame.addHeader("accept-version", "1.2");
+        frame.addHeader("host", "stomp.cs.bgu.ac.il");
+        frame.addHeader("login", username);
+        frame.addHeader("passcode", password);
+        incremeantAndGetReciptId();
+        setUsername(username);
+    }
