@@ -12,7 +12,6 @@
 #include <fstream>// for writing summary files
 
 using namespace std;
-class StompProtocol{
 
 //constructor
 StompProtocol::StompProtocol()
@@ -230,6 +229,12 @@ void StompProtocol::processServerFrame(const string &frame) {
     }
 }
 
+void StompProtocol::sendFrame(const string &frame) {
+    if (connectionHandler != nullptr) {
+        connectionHandler->sendFrameAscii(frame, '\0'); //check if the delimiter is good******chen
+    }
+}
+
 void StompProtocol::handleLogin(const string &hostPort, const string &username, const string &password) {
     if (connected) {
         cout << "The client is already logged in, log out before trying again" << endl;
@@ -320,7 +325,6 @@ void StompProtocol::handleExitChannel(const string &channelName) {
     ++receiptCounter;
     int receiptId = receiptCounter;
 
-    //chen understand*********
     // create a pair and add it to the receiptToAction map
     receiptToAction[receiptId] = make_pair("EXIT", channelName);
 
@@ -376,6 +380,11 @@ void StompProtocol::handleReport(const string &filePath) {
     }
 }
 
+//need to implement chen*********
+void StompProtocol::handleSummary(const std::string &channelName, const std::string &user, const std::string &filePath) {
+}
+
+
 void StompProtocol::handleLogout() {
     if (!connected) {
         cout << "Not connected, can't logout" << endl;
@@ -398,33 +407,33 @@ void StompProtocol::handleLogout() {
 }
 
 
-    void StompProtocol::handleReceipt(int receiptId) {
-        auto it = receiptToAction.find(receiptId);
-        if (it == receiptToAction.end()) {
-            // unknown receipt
-            return;
-        }
-        // the stored pair: ("JOIN","fire_dept") or ("EXIT","fire_dept") or ("LOGOUT","")
-        string action = it->second.first;
-        string param  = it->second.second;
-
-        if (action == "JOIN") {
-            cout << "Joined channel " << param << endl;
-        }
-        else if (action == "EXIT") {
-            cout << "Exited channel " << param << endl;
-            // remove from map
-            channelToSubId.erase(param);
-        }
-        else if (action == "LOGOUT") {
-            // The server acknowledges our DISCONNECT
-            cout << "Disconnected from server" << endl;
-            connected = false;
-            if (connectionHandler) {
-                connectionHandler->close();
-            }
-        }
-
-        // remove from map
-        receiptToAction.erase(it);
+void StompProtocol::handleReceipt(int receiptId) {
+    auto it = receiptToAction.find(receiptId);
+    if (it == receiptToAction.end()) {
+        // unknown receipt
+        return;
     }
+    // the stored pair: ("JOIN","fire_dept") or ("EXIT","fire_dept") or ("LOGOUT","")
+    string action = it->second.first;
+    string param  = it->second.second;
+
+    if (action == "JOIN") {
+        cout << "Joined channel " << param << endl;
+    }
+    else if (action == "EXIT") {
+        cout << "Exited channel " << param << endl;
+        // remove from map
+        channelToSubId.erase(param);
+    }
+    else if (action == "LOGOUT") {
+        // The server acknowledges our DISCONNECT
+        cout << "Disconnected from server" << endl;
+        connected = false;
+        if (connectionHandler) {
+            connectionHandler->close();
+        }
+    }
+
+    //remove from the map
+    receiptToAction.erase(it);
+}

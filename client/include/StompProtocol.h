@@ -34,14 +34,17 @@ public:
     //process frames from the server
     void processServerFrame(const string &frame);
 
-    //for handling receipt methods
-    void handleReceipt(int receiptId);
+    //send the frame within the connection handler
+    void sendFrame(const string &frame);
 
-    //need to implement these methods****chen
     void handleLogin(const string &hostPort, const string &user, const string &pass);
     void handleJoinChannel(const string &channelName);
     void handleExitChannel(const string &channelName);
     void handleReport(const string &filePath);
+    //need to implement summary ***********chen
     void handleSummary(const string &channelName, const string &user, const string &filePath);
     void handleLogout();
+
+    //for handling receipt method
+    void handleReceipt(int receiptId);
 }
