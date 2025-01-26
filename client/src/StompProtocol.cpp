@@ -1,21 +1,28 @@
 
-#include "StompProtocol.h"
-#include "event.h"
+#include "../include/StompProtocol.h"
 #include <iostream>
 #include <sstream>
 #include <condition_variable>
 #include <atomic>
 #include <thread>
 #include <chrono>
+#include <algorithm>//for sort summary
+#include <fstream>// for writing summary files
 using namespace std;
 
-// Declare global variables from the shared file
-extern condition_variable cv;
-extern mutex mtx;
-extern atomic<bool> receiptProcessed;
-
+//constructor
 StompProtocol::StompProtocol()
-    : loggedIn(false), username(""), reciptId(0), logOutId(-1), subscriptions() {}
+: connectionHandler(nullptr),connected(false),userName(""),subIdCounter(0),receiptCounter(0),
+  receiptToAction(), channelToSubId(), allEvents(){}
+
+//destructor
+StompProtocol::~StompProtocol() {
+    if (connectionHandler != nullptr) {
+        connectionHandler->close(); //close the socket
+        delete connectionHandler;
+        connectionHandler = nullptr;
+    }
+}
 
 bool StompProtocol::isLoggedIn() const
 {
