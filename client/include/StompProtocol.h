@@ -2,7 +2,6 @@
 
 #include "../include/ConnectionHandler.h"
 #include "../include/event.h"
-using namespace std;
 
 class StompProtocol{
 private:
@@ -24,6 +23,8 @@ private:
 public:
     StompProtocol(); //constructor
     ~StompProtocol(); //destructor
+    StompProtocol(const StompProtocol&) = delete; //copy constructor
+    StompProtocol& operator=(const StompProtocol&) = delete; //copy assignment operator
 
     void run();
     void socketLoop();// read frames from server
@@ -47,4 +48,4 @@ public:
 
     //for handling receipt method
     void handleReceipt(int receiptId);
-}
+};

@@ -1,5 +1,3 @@
-#pragma once
-
 #include "../include/StompProtocol.h"
 #include "../include/event.h"
 #include <iostream>
@@ -158,7 +156,7 @@ void StompProtocol::processServerFrame(const string &frame) {
     string body;
     int j = 0;
     // read headers until blank line
-    for (int i = 1; i < lines.size(); i=i+1) {
+    for (int i = 1; i < (int)lines.size(); i=i+1) {
         const string &thisLine = lines[i];
         if (thisLine.empty()) {
             // its a blank line and the body starts next
@@ -175,9 +173,9 @@ void StompProtocol::processServerFrame(const string &frame) {
         }
     }
     //the rest is the body
-    for (; j < lines.size(); j++) {
+    for (; j < (int)lines.size(); j++) {
         body += lines[j];
-        if (j+1 < lines.size()) {
+        if (j+1 < (int)lines.size()) {
             body += "\n";
         }
     }
@@ -381,7 +379,7 @@ void StompProtocol::handleReport(const string &filePath) {
 }
 
 //need to implement chen*********
-void StompProtocol::handleSummary(const std::string &channelName, const std::string &user, const std::string &filePath) {
+void StompProtocol::handleSummary(const string &channelName, const string &user, const string &filePath) {
 }
 
 
