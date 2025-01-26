@@ -21,7 +21,7 @@ private:
     //map that sorts a chanel name, with <username>, <vector of events that reported by it in the current chanel>
     map<string, map<string, vector<Event>>> allEvents;
 
-public:/******yarden********** */
+public:
     StompProtocol(); //constructor
     ~StompProtocol(); //destructor
 
@@ -36,4 +36,12 @@ public:/******yarden********** */
 
     //for handling receipt methods
     void handleReceipt(int receiptId);
+
+    //need to implement these methods****chen
+    void handleLogin(const string &hostPort, const string &user, const string &pass);
+    void handleJoinChannel(const string &channelName);
+    void handleExitChannel(const string &channelName);
+    void handleReport(const string &filePath);
+    void handleSummary(const string &channelName, const string &user, const string &filePath);
+    void handleLogout();
 }
