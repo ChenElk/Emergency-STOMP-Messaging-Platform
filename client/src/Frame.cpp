@@ -1,4 +1,4 @@
-#include "Frame.h"
+#include "../include/Frame.h"
 #include <sstream>
 #include <stdexcept>
 #include <iostream>
@@ -42,7 +42,7 @@ string Frame::getBody() const {
 string Frame::serialize() const {
     ostringstream oss;
 }
-static string& Frame::ConnectFrame(string username, string password){
+string& Frame::ConnectFrame(string& username, string& password){
         string connectFrame = "CONNECT\n"+ 
         "accept-version: " + "1.2\n" +
         "host: "+ "stomp.cs.bgu.ac.il\n" +
@@ -51,7 +51,7 @@ static string& Frame::ConnectFrame(string username, string password){
 	return connectFrame;
 }
 
-static string& Frame::SubscribeFrame(string destination, int id, int recipt){
+string& Frame::SubscribeFrame(string& destination, int id, int recipt){
         string SubscribeFrame = "SUBSCRIBE\n"+ 
         "destination: /" + destination +"\n" +
         "id: "+ id +"\n" +
@@ -59,14 +59,14 @@ static string& Frame::SubscribeFrame(string destination, int id, int recipt){
 	return SubscribeFrame;
 }
 
-static string& Frame::UnsubscribeFrame(int id, int recipt){
-        string UnSubscribeFrame = "UNSUBSCRIBE\n"+ 
+string& Frame::UnsubscribeFrame(int id, int recipt){
+        string UnSubscribeFrame = "UNSUBSCRIBE\n"+
         "id: "+ id +"\n" +
         "recipt: "+recipt+"\n\n" +'\0';
 	return UnSubscribeFrame;
 }
-static string& Frame::DisconnectFrame(int recipt){
-        string DisConnectFrame = "DISCONNECT\n"+ 
-        "recipt: "+recipt+"\n\n" +'\0';
-	return UnSubscribeFrame;
+string& Frame::DisconnectFrame(int recipt){
+        string disConnectFrame = "DISCONNECT\n"+
+        "recipt: "+recipt+"\n\n" +"\0";
+	return disConnectFrame;
 }

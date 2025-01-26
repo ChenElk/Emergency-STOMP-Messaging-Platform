@@ -32,9 +32,9 @@ public:
     string serialize() const;
 //
 static string& ConnectFrame(string& username, string& password);
-static string& SubscribeFrame(string destination, int id, int recipt);
+static string& SubscribeFrame(string& destination, int id, int recipt);
 static string& UnsubscribeFrame(int id, int recipt);
-static string& DisConnectFrame(int recipt);
+static string& DisconnectFrame(int recipt);
 };
 
 #endif FRAME_H

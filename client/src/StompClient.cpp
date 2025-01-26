@@ -56,7 +56,7 @@ bool login(const vector<string>& parts, ConnectionHandler*& connectionHandler, S
         delete frame; //do we need?*** chen
     }
 
-    // Start server thread
+    //start server thread
     if (socketThread.joinable()) {
         socketThread.join();
     }
@@ -68,10 +68,26 @@ bool login(const vector<string>& parts, ConnectionHandler*& connectionHandler, S
 }
 
 void subscribe(const string& channelName){
-
+    //change to generators*****chen
+    string& frame= Frame::SubscribeFrame(channelName, id, receiptId);
+    if (!connectionHandler->sendFrameAscii(frame, '\0')) {
+        cerr << "Failed to send SUBSCRIBE frame." << endl;
+        delete connectionHandler;
+        connectionHandler = nullptr;
+        return false;
+        delete frame; //do we need?*** chen
+    }
 }
 void unsubscribe(const string& channelName){
-
+    //change to generators*****chen
+    string& frame= Frame::UnsubscribeFrame(id, receiptId);
+    if (!connectionHandler->sendFrameAscii(frame, '\0')) {
+        cerr << "Failed to send SUBSCRIBE frame." << endl;
+        delete connectionHandler;
+        connectionHandler = nullptr;
+        return false;
+        delete frame; //do we need?*** chen
+    }
 }
 void reportEvent(const string& filePath){
 
@@ -80,18 +96,17 @@ void summary(const string& channelName, const string& username, const string& fi
 
 }
 void logout(){
-
+    string& frame= Frame::DisconnectFrame(id, receiptId);
+    if (!connectionHandler->sendFrameAscii(frame, '\0')) {
+        cerr << "Failed to send SUBSCRIBE frame." << endl;
+        delete connectionHandler;
+        connectionHandler = nullptr;
+        return false;
+        delete frame; //do we need?*** chen
+    }
 }
 
 int main(int argc, char *argv[]) {
-
-    if (argc < 3) {
-        cerr << "Usage: {program_name} {host} {port}" << endl;
-        return 1;
-    }
-
-    string host = argv[1];
-    short port = stoi(argv[2]);
 
     atomic_bool isLoggedIn(false);
     StompProtocol protocol;
@@ -163,6 +178,7 @@ int main(int argc, char *argv[]) {
                         summary(parts[1], parts[2], parts[3]);
                     }
                     else if (cmd == "logout") {
+                        isLoggedIn= false;
                         logout();
                         break; //exit this loop when logout
                     }
