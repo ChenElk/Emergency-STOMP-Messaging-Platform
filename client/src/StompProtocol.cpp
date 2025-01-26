@@ -375,3 +375,56 @@ void StompProtocol::handleReport(const string &filePath) {
         sendFrame(frame.str());
     }
 }
+
+void StompProtocol::handleLogout() {
+    if (!connected) {
+        cout << "Not connected, can't logout" << endl;
+        return;
+    }
+
+    ++receiptCounter;
+    int receiptId = receiptCounter;
+    receiptToAction[receiptId] = make_pair("LOGOUT", "");
+
+    //create DISCONNECT frame
+    stringstream frame;
+    frame << "DISCONNECT\n"
+          << "receipt:" << receiptId << "\n"
+          << "\n"
+          << '\0';
+
+    sendFrame(frame.str());
+    //we wait for RECEIPT from server
+}
+
+
+    void StompProtocol::handleReceipt(int receiptId) {
+        auto it = receiptToAction.find(receiptId);
+        if (it == receiptToAction.end()) {
+            // unknown receipt
+            return;
+        }
+        // the stored pair: ("JOIN","fire_dept") or ("EXIT","fire_dept") or ("LOGOUT","")
+        string action = it->second.first;
+        string param  = it->second.second;
+
+        if (action == "JOIN") {
+            cout << "Joined channel " << param << endl;
+        }
+        else if (action == "EXIT") {
+            cout << "Exited channel " << param << endl;
+            // remove from map
+            channelToSubId.erase(param);
+        }
+        else if (action == "LOGOUT") {
+            // The server acknowledges our DISCONNECT
+            cout << "Disconnected from server" << endl;
+            connected = false;
+            if (connectionHandler) {
+                connectionHandler->close();
+            }
+        }
+
+        // remove from map
+        receiptToAction.erase(it);
+    }
