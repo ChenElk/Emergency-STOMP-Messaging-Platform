@@ -9,8 +9,7 @@
 #include <chrono>
 #include <algorithm>//for sort summary
 #include <fstream>// for writing summary files
-#include "../include/ConnectionHandler.h"
-#include "../include/event.h"
+
 using namespace std;
 class StompProtocol{
 private:
