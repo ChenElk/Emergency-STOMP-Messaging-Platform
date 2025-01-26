@@ -1,54 +1,38 @@
+#pragma once
 
-#include "StompProtocol.h"
-#include "event.h"
-#include <iostream>
-#include <sstream>
-#include <condition_variable>
-#include <atomic>
-#include <thread>
-#include <chrono>
+#include "../include/ConnectionHandler.h"
+#include "../include/event.h"
 using namespace std;
+class StompProtocol{
+private:
+    ConnectionHandler* connectionHandler;
+    bool connected;  //if the client is logged in
+    string userName; //active user
 
-// Declare global variables from the shared file
-extern condition_variable cv;
-extern mutex mtx;
-extern atomic<bool> receiptProcessed;
+    int subIdCounter; //generator for subscription id
+    int receiptCounter; //generator for receipt id
 
-StompProtocol::StompProtocol()
-    : loggedIn(false), username(""), reciptId(0), logOutId(-1), subscriptions() {}
+    //map the receiptId to the action and channel
+    map<int, pair<string,string>> receiptToAction;
+    // map the channel name and subscriptionId
+    map<string, int> channelToSubId;
 
-bool StompProtocol::isLoggedIn() const
-{
-    return loggedIn;
-}
+    //map that sorts a chanel name, with <username>, <vector of events that reported by it in the current chanel>
+    map<string, map<string, vector<Event>>> allEvents;
 
-void StompProtocol::setLoggedIn(bool status)
-{
-    loggedIn = status;
-}
+public:/******yarden********** */
+    StompProtocol(); //constructor
+    ~StompProtocol(); //destructor
 
-const string &StompProtocol::getUsername() const
-{
-    return username;
-}
+    void run();
+    void socketLoop();// read frames from server
 
-void StompProtocol::setUsername(const string &user)
-{
-    username = user;
-}
-int StompProtocol::getLogOutId()
-{
-    return logOutId;
-}
-void StompProtocol::setLogOutId(const int id)
-{
-    logOutId = id;
-}
-int StompProtocol::getReciptId()
-{
-    return reciptId;
-}
-void StompProtocol::setReciptId(const int id)
-{
-    reciptId = id;
+    //procces the user input
+    void processUserCommand(const string &line);
+
+    //process frames from the server
+    void processServerFrame(const string &frame);
+
+    //for handling receipt methods
+    void handleReceipt(int receiptId);
 }
