@@ -132,7 +132,7 @@ void StompProtocol::processUserCommand(const string &line) {
         cout << "Unknown command" << endl;
     }
 }
- //implement*************************************chen
+
 void StompProtocol::processServerFrame(const string &frame) {
 
     //seperate the frame into lines
@@ -228,3 +228,150 @@ void StompProtocol::processServerFrame(const string &frame) {
         // unknown command
         cerr << "Unknown STOMP frame command: " << command << endl;
     }
+}
+
+void StompProtocol::handleLogin(const string &hostPort, const string &username, const string &password) {
+    if (connected) {
+        cout << "The client is already logged in, log out before trying again" << endl;
+        return;
+    }
+
+    //split host:port
+    string host = hostPort.substr(0, hostPort.find(':'));
+    short port = stoi(hostPort.substr(hostPort.find(':') + 1));
+
+    //create new connectionHandler for thissession
+    if (connectionHandler != nullptr) {
+        delete connectionHandler;
+        connectionHandler = nullptr;
+    }
+    connectionHandler = new ConnectionHandler(host, port);
+
+    //trying to connect to the socket
+    if (!connectionHandler->connect()) {
+        cout << "Could not connect to server" << endl;
+        delete connectionHandler;
+        connectionHandler = nullptr;
+        return;
+    }
+
+    //this username is active
+    userName = username;
+
+    // craete CONNECT frame
+    stringstream frame;
+    frame << "CONNECT\n"
+          << "accept-version:1.2\n"
+          << "host:stomp.cs.bgu.ac.il\n"
+          << "login:" << username << "\n"
+          << "passcode:" << password << "\n"
+          << "\n"
+          << '\0';
+
+    //send the frame
+    sendFrame(frame.str());
+    //now we are waiting for CONNECTED frame
+}
+
+void StompProtocol::handleJoinChannel(const string &channelName) {
+    if (!connected) {
+        cout << "Not connected to server. Please login first." << endl;
+        return;
+    }
+
+    ++subIdCounter;
+    ++receiptCounter;
+
+    int subscriptionId = subIdCounter;
+    int receiptId = receiptCounter;
+
+    //map the subscription id to this channel
+    channelToSubId[channelName] = subscriptionId;
+
+    //chen**********************
+    // create a pair and add it to the receiptToAction map
+    receiptToAction[receiptId] = make_pair("JOIN", channelName);
+
+    // create SUBSCRIBE frame
+    stringstream frame;
+    frame << "SUBSCRIBE\n"
+          << "destination:/" << channelName << "\n"
+          << "id:" << subscriptionId << "\n"
+          << "receipt:" << receiptId << "\n"
+          << "\n"
+          << '\0';
+
+    //send the frame
+    sendFrame(frame.str());
+}
+
+void StompProtocol::handleExitChannel(const string &channelName) {
+    if (!connected) {
+        cout << "Not connected to server. Please login first." << endl;
+        return;
+    }
+
+    // find subscriptionId
+    if (channelToSubId.find(channelName) == channelToSubId.end()) {
+        cout << "You are not subscribed to " << channelName << endl;
+        return;
+    }
+    int subId = channelToSubId[channelName];
+    ++receiptCounter;
+    int receiptId = receiptCounter;
+
+    //chen understand*********
+    // create a pair and add it to the receiptToAction map
+    receiptToAction[receiptId] = make_pair("EXIT", channelName);
+
+    //create UNSUBSCRIBE frame
+    stringstream frame;
+    frame << "UNSUBSCRIBE\n"
+          << "id:" << subId << "\n"
+          << "receipt:" << receiptId << "\n"
+          << "\n"
+          << '\0';
+
+    sendFrame(frame.str());
+}
+
+void StompProtocol::handleReport(const string &filePath) {
+    if (!connected) {
+        cout << "Not connected to server. Please login first." << endl;
+        return;
+    }
+
+    //prase the json file
+    names_and_events eventsAndName = parseEventsFile(filePath);
+    string channelName = eventsAndName.channel_name;
+
+    //for each event creates a SEND frame
+    for (auto &event : eventsAndName.events) {
+        event.setEventOwnerUser(userName);
+
+        //create a SEND frame
+        stringstream frame;
+        frame << "SEND\n"
+              << "destination:/" << channelName << "\n"
+              << "user:" << userName << "\n"
+              << "city:" << event.get_city() << "\n"
+              << "event name:" << event.get_name() << "\n"
+              << "date time:" << event.get_date_time() << "\n";
+
+        //understand the pair******chen
+        // general information:
+        frame << "general information:\n";
+        for (auto &pair : event.get_general_information()) {
+            frame << " " << pair.first << ":" << pair.second << "\n";
+        }
+
+        // description:
+        frame << "description:\n"
+              << event.get_description() << "\n"
+              << "\n"
+              << '\0';
+
+        //send the frame
+        sendFrame(frame.str());
+    }
+}

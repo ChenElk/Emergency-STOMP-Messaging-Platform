@@ -144,3 +144,116 @@ names_and_events parseEventsFile(std::string json_path)
 
     return events_and_names;
 }
+
+Event Event::parseEventFromBody( std::string &channelName, std::string &body){
+    // Variables matching your Event constructor
+    std::string city;
+    std::string eventName;
+    int dateTime = 0;
+    std::string description;
+    std::map<std::string, std::string> generalInfo;
+
+    // We might also see a "user:" line, which you'll use to later call setEventOwnerUser(...)
+    std::string reportedUser;
+
+    // We'll keep track of whether we're currently reading
+    // "general information:" lines or the "description:" lines
+    bool inGeneralInfo = false;
+    bool inDescription  = false;
+
+    std::stringstream ss(body);
+    std::string line;
+    while (std::getline(ss, line)) {
+        // skip empty lines if you want
+        if (line.empty()) {
+            continue;
+        }
+
+        // find colon
+        size_t colonPos = line.find(':');
+        if (colonPos != std::string::npos) {
+            // e.g. "city: Liberty City"
+            std::string key = line.substr(0, colonPos);
+            std::string val = line.substr(colonPos + 1);
+
+            // optionally trim leading/trailing spaces from val
+            // e.g. val.erase(0, val.find_first_not_of(" "));
+            // e.g. val.erase(val.find_last_not_of(" ") + 1);
+
+            // Check which key we have
+            if (key == "user") {
+                reportedUser = val;
+            }
+            else if (key == "city") {
+                city = val;
+            }
+            else if (key == "event name") {
+                eventName = val;
+            }
+            else if (key == "date time") {
+                dateTime = std::stoi(val);
+            }
+            else if (key == "general information") {
+                // from now on, lines might look like " active: true"
+                inGeneralInfo = true;
+                inDescription = false;
+            }
+            else if (key == "description") {
+                // from now on, lines might be text for description
+                inGeneralInfo = false;
+                inDescription = true;
+            }
+            else {
+                // If we are in "general information" section,
+                // store key->val in the map
+                if (inGeneralInfo) {
+                    // e.g. " active" => note the leading space
+                    // You can strip it off if you like
+                    generalInfo[key] = val;
+                }
+                else if (inDescription) {
+                    // the line itself had a colon => that might be unusual
+                    // or we can treat it as part of the description
+                    // for simplicity, let's just add it to the description
+                    if (!description.empty()) {
+                        description += "\n";
+                    }
+                    // reconstruct the entire line minus the key + colon?
+                    // or just add `val`
+                    description += val;
+                }
+            }
+        }
+        else {
+            // There's no colon in this line
+            // If we are in the description section, we keep appending
+            if (inDescription) {
+                if (!description.empty()) {
+                    description += "\n";
+                }
+                description += line;
+            }
+            else if (inGeneralInfo) {
+                // Could be lines like " forces_arrival_at_scene: true"
+                // we can parse them similarly
+                size_t subColon = line.find(':');
+                if (subColon != std::string::npos) {
+                    std::string gKey = line.substr(0, subColon);
+                    std::string gVal = line.substr(subColon + 1);
+                    generalInfo[gKey] = gVal;
+                }
+            }
+        }
+    }
+
+    // Now we can build the Event using your existing constructor
+    Event e(channelName, city, eventName, dateTime, description, generalInfo);
+
+    // If you want to store who reported it:
+    // "reportedUser" might have a leading space if you didn't trim; optionally fix it
+    if (!reportedUser.empty()) {
+        e.setEventOwnerUser(reportedUser);
+    }
+
+    return e;
+}
