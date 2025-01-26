@@ -9,9 +9,6 @@ using namespace std;
 CommandHandler::CommandHandler(ConnectionHandler& handler, atomic<bool>& isConnected)
     : connectionHandler(handler), isConnected(isConnected) {}
 
-<<<<<<< HEAD
-        
-=======
 // Handle user input
 void CommandHandler::handleUserInput(const string& host) {
     string command;
@@ -46,7 +43,6 @@ void CommandHandler::handleUserInput(const string& host) {
         if (command == "summary")
 
         if (command == "report")
->>>>>>> 229f3921f72aad5f116188bdbd2d5f96a7d9b875
 
         
 
