@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../include/StompProtocol.h"
+#include "../include/event.h"
 #include <iostream>
 #include <sstream>
 #include <condition_variable>
@@ -133,4 +134,97 @@ void StompProtocol::processUserCommand(const string &line) {
 }
  //implement*************************************chen
 void StompProtocol::processServerFrame(const string &frame) {
-}
+
+    //seperate the frame into lines
+    vector<string> lines;
+
+    stringstream frameString(frame);
+    string singleLine;
+    //figure out what to put here as a delimiter*****chen
+    while (getline(frameString, singleLine, '\n')) {
+        // strip possible \r at end if needed
+        if (!singleLine.empty() && singleLine.back() == '\r') {
+            singleLine.pop_back();
+        }
+        lines.push_back(singleLine);
+    }
+
+    if (lines.empty()) {
+        return;
+    }
+
+    // The first line is the command
+    string command = lines[0];
+    map<string,string> headers;
+    string body;
+    int j = 0;
+    // read headers until blank line
+    for (int i = 1; i < lines.size(); i=i+1) {
+        const string &thisLine = lines[i];
+        if (thisLine.empty()) {
+            // its a blank line and the body starts next
+            i++;
+            j=i;
+            break;
+        }
+        // parse "key:value"
+        auto colonPos = thisLine.find(':');
+        if (colonPos != string::npos) {
+            string key = thisLine.substr(0, colonPos);
+            string value = thisLine.substr(colonPos+1);
+            headers[key] = value;
+        }
+    }
+    //the rest is the body
+    for (; j < lines.size(); j++) {
+        body += lines[j];
+        if (j+1 < lines.size()) {
+            body += "\n";
+        }
+    }
+
+    //handle the command
+    //the server accepted our CONNECT
+    if (command == "CONNECTED") {
+        connected = true;
+        cout << "Login successful" << endl;
+    }
+    //we got a message from a subscription
+    //we need to add it to the allEvents map
+    else if (command == "MESSAGE") {
+        string dest = headers["destination"];
+        if (!dest.empty() && dest[0] == '/') {
+            dest = dest.substr(1); // remove the '/'
+        }
+
+        // parse the event
+        Event event = Event::parseEventFromBody(dest, body);
+
+        string ownerUser = event.getEventOwnerUser();
+
+        //push in allEvents map
+        allEvents[dest][ownerUser].push_back(event);
+    }
+    //we got a receipt frame
+    else if (command == "RECEIPT") {
+        string receiptidStr = headers["receipt-id"];
+        if (!receiptidStr.empty()) {
+            int receiptId = stoi(receiptidStr);
+            handleReceipt(receiptId);
+        }
+    }
+    //we got an error frame
+    //we need to close the connection
+    else if (command == "ERROR") {
+        string msg = headers["message"];
+        cerr << "ERROR from server: " << msg << endl;
+        //close the connection
+        connected = false;
+        if (connectionHandler) {
+            connectionHandler->close();
+        }
+    }
+    else {
+        // unknown command
+        cerr << "Unknown STOMP frame command: " << command << endl;
+    }
