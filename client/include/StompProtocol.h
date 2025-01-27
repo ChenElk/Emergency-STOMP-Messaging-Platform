@@ -1,9 +1,5 @@
 #pragma once
 
-#include <string>
-#include <map>
-#include <vector>
-
 #include "../include/ConnectionHandler.h"
 #include "../include/event.h"
 
@@ -17,11 +13,16 @@ private:
     int receiptCounter; //generator for receipt id
 
     //map the receiptId to the action and channel
-    std::map<int, std::pair<std::string, std::string>> receiptToAction;    // map the channel name and subscriptionId
-    std::map<std::string, int> channelToSubId;
+    std::map<int, pair<string,string>> receiptToAction;
+    // map the channel name and subscriptionId
+    std::map<string, int> channelToSubId;
 
     //map that sorts a chanel name, with <username>, <vector of events that reported by it in the current chanel>
+<<<<<<< HEAD
+    std::map<string, map<string, vector<Event>>> allEvents;
+=======
     std::map<std::string, std::map<std::string, std::vector<Event>>> allEvents;
+>>>>>>> e7c5557c12388fd180e007bcc733488ef660e293
 
 public:
     StompProtocol(); //constructor
