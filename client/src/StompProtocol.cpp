@@ -28,6 +28,7 @@ StompProtocol::~StompProtocol() {
 void StompProtocol::run() {
     std::cout<< "client is running" << std::endl;
     //start the socket thread
+    std::cout<< "creating socket thread" << std::endl;
     thread socketThread(&StompProtocol::socketLoop, this);
 
     //this is the thread that handles the input from keyboard
@@ -45,8 +46,10 @@ void StompProtocol::run() {
 }
 
 void StompProtocol::socketLoop(){
+    std::cout << "in the socket loop"<< std::endl;
     while (true) {
         if (!connected) {
+            std::cout << "breaking the loop"<< std::endl;
             break;
         }
 
@@ -133,6 +136,7 @@ void StompProtocol::processUserCommand(const string &line) {
 }
 
 void StompProtocol::processServerFrame(const string &frame) {
+    std::cout<< "processServerFrame, recieved frame: " << frame << std::endl;
 
     //seperate the frame into lines
     vector<string> lines;
@@ -262,6 +266,7 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //this username is active
     userName = username;
+    this->connected = true;
 
     // craete CONNECT frame
     stringstream frame;
