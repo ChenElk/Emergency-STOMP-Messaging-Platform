@@ -54,17 +54,13 @@ public class BlockingConnectionHandler<T> implements Runnable, ConnectionHandler
 
     @Override
     public void send(T msg) {
-        System.out.println("blocking connection handler send method");
         try {
             //encode the message
             byte[] encodedMessage = encdec.encode(msg);
-            System.out.println("encoding");
     
             synchronized (out) {
                 out.write(encodedMessage); 
-                System.out.println("write");
                 out.flush(); 
-                System.out.println("flash");
             }
         } catch (IOException e) {
             e.printStackTrace();

@@ -1,14 +1,17 @@
 #pragma once
 //#include <mutex>
 //#include <condition_variable>
+#include <thread>
+#include <atomic>
 #include "../include/ConnectionHandler.h"
 #include "../include/event.h"
 
 class StompProtocol{
 private:
     ConnectionHandler* connectionHandler;
-    bool connected;  //if the client is logged in
+    std::atomic<bool> connected;  //if the client is logged in
     std::string userName; //active user
+    std::thread socketThread; //the thread that handles recieved frames
 
     int subIdCounter; //generator for subscription id
     int receiptCounter; //generator for receipt id

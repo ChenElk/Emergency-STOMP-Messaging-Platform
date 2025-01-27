@@ -13,7 +13,7 @@ using namespace std;
 
 //constructor
 StompProtocol::StompProtocol()
-: connectionHandler(nullptr),connected(false),userName(""),subIdCounter(0),receiptCounter(0),
+: connectionHandler(nullptr),connected(false),userName(""),socketThread(),subIdCounter(0),receiptCounter(0),
   receiptToAction(), channelToSubId(), allEvents(){}
 
 //destructor
@@ -27,9 +27,6 @@ StompProtocol::~StompProtocol() {
 
 void StompProtocol::run() {
     std::cout<< "client is running" << std::endl;
-    //start the socket thread
-    std::cout<< "creating socket thread" << std::endl;
-    thread socketThread(&StompProtocol::socketLoop, this);
 
     //this is the thread that handles the input from keyboard
     while (true) {
@@ -42,7 +39,7 @@ void StompProtocol::run() {
     }
 
     //waiting for the socket thread to finish
-    socketThread.join();
+    //socketThread.join(); ***********chen
 }
 
 void StompProtocol::socketLoop(){
@@ -131,7 +128,8 @@ void StompProtocol::processUserCommand(const string &line) {
         handleLogout();
     }
     else {
-        cout << "Unknown command" << endl;
+        //cout << "Unknown command" << endl;
+        return;
     }
 }
 
@@ -189,7 +187,7 @@ void StompProtocol::processServerFrame(const string &frame) {
     //handle the command
     //the server accepted our CONNECT
     if (command == "CONNECTED") {
-        connected = true;
+        //connected = true;
         cout << "Login successful" << endl;
     }
     //we got a message from a subscription
@@ -266,7 +264,12 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //this username is active
     userName = username;
-    this->connected = true;
+    connected = true;
+
+    //initialize the thread
+    cout<< "create the socket thread" << endl;
+    socketThread = thread(&StompProtocol::socketLoop, this);
+    socketThread.detach(); //join and not blocking
 
     // craete CONNECT frame
     stringstream frame;
