@@ -26,8 +26,13 @@ public class StompProtocol implements StompMessagingProtocol<String> {
 
     @Override
     public void process(String msg) {
-        System.out.println("PROCESS IN STOMPPROTOCOL************************");
-        System.out.println("Processing message: " + msg);
+        
+        //if the message is empty, ignore it
+        if (msg.trim().isEmpty()) {
+            return;
+        }
+        System.out.println("Process: " + msg);
+        
         String[] lines = msg.split("\n");
         String command = lines[0].trim();
 
@@ -50,6 +55,8 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         
         else
             System.out.println("unknown command "+ command); //maybe needs to delete ****chen
+        
+
     }
 
     @Override

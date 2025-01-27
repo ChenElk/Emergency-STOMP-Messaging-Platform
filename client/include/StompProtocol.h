@@ -1,8 +1,7 @@
 #pragma once
-//#include <mutex>
-//#include <condition_variable>
 #include <thread>
 #include <atomic>
+#include <set>
 #include "../include/ConnectionHandler.h"
 #include "../include/event.h"
 
@@ -23,6 +22,9 @@ private:
 
     //map that sorts a chanel name, with <username>, <vector of events that reported by it in the current chanel>
     std::map<std::string, std::map<std::string, std::vector<Event>>> allEvents;
+
+    //channels we are currently subscribed to
+    std::set<std::string> subscribedChannels;
 
 public:
     StompProtocol(); //constructor
@@ -52,4 +54,7 @@ public:
 
     //for handling receipt method
     void handleReceipt(int receiptId);
+
+    //convert the epoch to string
+    std::string epoch_to_date(int seconds);
 };

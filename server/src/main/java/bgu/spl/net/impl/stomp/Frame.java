@@ -153,7 +153,7 @@ public class Frame {
     }
 
     public void sendReceipt(int receiptId) {
-        String receiptFrame = "RECEIPT \nreceipt-id: " + receiptId + "\n\n\u0000";
+        String receiptFrame = "RECEIPT\nreceipt-id: " + receiptId + "\n\n\u0000";
         connectionsInstance.send(getConnectionId(), receiptFrame);
     }
 

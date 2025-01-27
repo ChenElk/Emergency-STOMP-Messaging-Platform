@@ -8,13 +8,15 @@
 #include <chrono>
 #include <algorithm>//for sort summary
 #include <fstream>// for writing summary files
+#include <set>
+#include <ctime> //for epoch to date method
 
 using namespace std;
 
 //constructor
 StompProtocol::StompProtocol()
 : connectionHandler(nullptr),connected(false),userName(""),socketThread(),subIdCounter(0),receiptCounter(0),
-  receiptToAction(), channelToSubId(), allEvents(){}
+  receiptToAction(), channelToSubId(), allEvents(), subscribedChannels(){}
 
 //destructor
 StompProtocol::~StompProtocol() {
@@ -65,9 +67,8 @@ void StompProtocol::socketLoop(){
         connected = false;
     }
 
-    if (connectionHandler != nullptr) {
-        connectionHandler->close();
-    }
+    //close the connection
+    disconnect(1);
 }
 
 void StompProtocol::processUserCommand(const string &line) {
@@ -220,14 +221,11 @@ void StompProtocol::processServerFrame(const string &frame) {
         string msg = headers["message"];
         cerr << "ERROR from server: " << msg << endl;
         //close the connection
-        connected = false;
-        if (connectionHandler) {
-            connectionHandler->close();
-        }
+        disconnect(0);
     }
     else {
         // unknown command
-        cerr << "Unknown STOMP frame command: " << command << endl;
+        cerr << "Unknown STOMP frame command: _" << command <<"_"<< endl;
     }
 }
 
@@ -247,7 +245,7 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
     string host = hostPort.substr(0, hostPort.find(':'));
     short port = stoi(hostPort.substr(hostPort.find(':') + 1));
 
-    //create new connectionHandler for thissession
+    //create new connectionHandler for this session
     if (connectionHandler != nullptr) {
         delete connectionHandler;
         connectionHandler = nullptr;
@@ -357,6 +355,12 @@ void StompProtocol::handleReport(const string &filePath) {
     names_and_events eventsAndName = parseEventsFile(filePath);
     string channelName = eventsAndName.channel_name;
 
+    //check if the user is subscribe to this chanel
+    if (subscribedChannels.find(channelName) == subscribedChannels.end()) {
+        cout << "user is not subscribed to channel " << channelName << endl;
+        return;
+    }
+
     //for each event creates a SEND frame
     for (auto &event : eventsAndName.events) {
         event.setEventOwnerUser(userName);
@@ -370,7 +374,6 @@ void StompProtocol::handleReport(const string &filePath) {
               << "event name:" << event.get_name() << "\n"
               << "date time:" << event.get_date_time() << "\n";
 
-        //understand the pair******chen
         // general information:
         frame << "general information:\n";
         for (auto &pair : event.get_general_information()) {
@@ -385,11 +388,86 @@ void StompProtocol::handleReport(const string &filePath) {
 
         //send the frame
         sendFrame(frame.str());
+
+        //store the event for further use in summary method
+        allEvents[channelName][userName].push_back(event);
     }
 }
 
-//need to implement chen*********
 void StompProtocol::handleSummary(const string &channelName, const string &user, const string &filePath) {
+    
+    //retrieve the vector of events that the user reported to this channel
+    vector<Event> &vector = allEvents[channelName][user];
+    if (vector.empty()) {
+        cout << "No events found for channel '" << channelName << "' user '" << user << "'" << endl;
+    }
+
+    //sort by date_time ascending, then event_name lexicographically
+    //with the method sort
+    sort(vector.begin(), vector.end(), [](const Event &a, const Event &b){
+        if (a.get_date_time() == b.get_date_time()) {
+            return a.get_name() < b.get_name();
+        }
+        return a.get_date_time() < b.get_date_time();
+    });
+
+    int total = (int)vector.size(); //number of events
+    int countActive = 0; //how much active events
+    int countForces = 0; //how much events have forces=true
+
+    //iterate over the vector and update the counts
+    for (auto &currEvent : vector) {
+        const auto &info = currEvent.get_general_information();
+        auto isActive = info.find("active");
+        
+        //if the event is active, increment the counter
+        if (isActive != info.end() && isActive->second == "true") {
+            countActive++;
+        }
+
+        //if there are forces, increment the counter
+        auto isForces = info.find("forces_arrival_at_scene");
+        if (isForces != info.end() && isForces->second == "true") {
+            countForces++;
+        }
+    }
+
+    //write to file
+    ofstream outFile(filePath, ios::trunc); //if the file exists, overwrite it
+    if (!outFile.is_open()) {
+        cerr << "Failed to open summary file: " << filePath << endl;
+        return;
+    }
+
+    outFile << "Channel " << channelName << "\n";
+    outFile << "Stats:\n";
+    outFile << "Total: " << total << "\n";
+    outFile << "active: " << countActive << "\n";
+    outFile << "forces arrival at scene: " << countForces << "\n\n";
+
+    outFile << "Event Reports:\n";
+    for (size_t i=0; i<vector.size(); i++) {
+        const Event &currEvent = vector[i];
+        outFile << "Report_" << (i+1) << ":\n";
+        outFile << "city: " << currEvent.get_city() << "\n";
+        
+        // convert time to local time
+        outFile << "date time: " << epoch_to_date(currEvent.get_date_time()) << "\n";
+        outFile << "event name: " << currEvent.get_name() << "\n";
+
+        // summary the description
+        string description = currEvent.get_description();
+        if (description.size() > 27) {
+            string subDes = description.substr(0, 27);
+            outFile << "summary: " << subDes << "..." << "\n";
+        } else {
+            outFile << "summary: " << description << "\n";
+        }
+        outFile << "\n";
+    }
+
+    outFile.close();
+    cout << "Wrote summary to " << filePath << endl;
 }
 
 
@@ -427,10 +505,12 @@ void StompProtocol::handleReceipt(int receiptId) {
 
     if (action == "JOIN") {
         cout << "Joined channel " << param << endl;
+        subscribedChannels.insert(param);
     }
     else if (action == "EXIT") {
         cout << "Exited channel " << param << endl;
-        // remove from map
+        // remove from map and subscription set
+        subscribedChannels.erase(param);
         channelToSubId.erase(param);
     }
     else if (action == "LOGOUT") {
@@ -444,4 +524,39 @@ void StompProtocol::handleReceipt(int receiptId) {
 
     //remove from the map
     receiptToAction.erase(it);
+}
+
+
+string StompProtocol::epoch_to_date(int seconds) {
+    time_t rawTime = static_cast<time_t>(seconds); //convert to time_t
+
+    struct tm* timeInfo = localtime(&rawTime); //convert to local time
+    if (!timeInfo) {
+        return "Invalid date";
+    }
+
+    char buffer[20];
+    strftime(buffer, sizeof(buffer), "%d/%m/%Y %H:%M", timeInfo);
+
+    return string(buffer);
+}
+
+//recieved 1 if its from disconnect frame
+void StompProtocol::disconnect(int frame) {
+    if (!connected) {
+        //already disconnected
+        return;
+    }
+
+    //we already recieved disconnect frame
+    if (frame == 1) {
+        connected = false;
+        if (connectionHandler) {
+            connectionHandler->close();
+        }
+
+    //we need to send disconnect frame for gracefull shut down
+    } else {
+        handleLogout();
+    }
 }

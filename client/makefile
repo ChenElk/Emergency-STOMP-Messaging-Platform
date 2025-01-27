@@ -1,4 +1,3 @@
-
 all: clean compile link run
 
 # Linking step
