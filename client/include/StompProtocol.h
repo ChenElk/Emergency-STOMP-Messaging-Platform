@@ -18,11 +18,7 @@ private:
     std::map<string, int> channelToSubId;
 
     //map that sorts a chanel name, with <username>, <vector of events that reported by it in the current chanel>
-<<<<<<< HEAD
-    std::map<string, map<string, vector<Event>>> allEvents;
-=======
     std::map<std::string, std::map<std::string, std::vector<Event>>> allEvents;
->>>>>>> e7c5557c12388fd180e007bcc733488ef660e293
 
 public:
     StompProtocol(); //constructor
