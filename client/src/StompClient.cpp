@@ -7,6 +7,5 @@ int main(int argc, char *argv[]) {
 
     //execute the run method in the protocol
     protocol.run();
-    cout<< "client is running" <<endl;
     return 0;
 }

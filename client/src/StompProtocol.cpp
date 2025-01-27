@@ -26,6 +26,7 @@ StompProtocol::~StompProtocol() {
 }
 
 void StompProtocol::run() {
+    std::cout<< "client is running" << std::endl;
     //start the socket thread
     thread socketThread(&StompProtocol::socketLoop, this);
 
@@ -50,6 +51,7 @@ void StompProtocol::socketLoop(){
         }
 
         string frame;
+        std::cout << "frame received"<< frame<< std::endl;
         //recieve the frame
         if (!connectionHandler->getFrameAscii(frame, '\0')) { //check if the delimiter is good *******chen
             //the connection is closed or error

@@ -38,6 +38,7 @@ public class Frame {
         //the login success
         if(connect.equals("login success")){
             connectionsInstance.addConnection(connectionId, handler);
+            System.out.println("send connected in frame handle connect");
             sendConnected(version);
             System.out.println("Login successful");
             return;
@@ -123,6 +124,7 @@ public class Frame {
 
     public void sendConnected(String version) {
         String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
+        System.out.println("sendindg this message in connections send: "+ connectedFrame);
         connectionsInstance.send(getConnectionId(), connectedFrame);
     }
 
