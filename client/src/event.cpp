@@ -256,10 +256,14 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
     return e;
 }
 
-static void split_str(const std::string &line, char delimiter, std::vector<std::string> &tokens) {
+/*static void split_str(const std::string &line, char delimiter, std::vector<std::string> &tokens) {
     std::stringstream ss(line);
     std::string token;
     while (std::getline(ss, token, delimiter)) {
         tokens.push_back(token);
     }
+<<<<<<< HEAD
 }
+=======
+} */
+>>>>>>> e7c5557c12388fd180e007bcc733488ef660e293
