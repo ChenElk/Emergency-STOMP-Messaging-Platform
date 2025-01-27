@@ -67,7 +67,6 @@ void StompProtocol::socketLoop(){
         connected = false;
     }
 
-    //close the connection
     disconnect(1);
 }
 
@@ -517,9 +516,7 @@ void StompProtocol::handleReceipt(int receiptId) {
         // The server acknowledges our DISCONNECT
         cout << "Disconnected from server" << endl;
         connected = false;
-        if (connectionHandler) {
-            connectionHandler->close();
-        }
+        disconnect(1);
     }
 
     //remove from the map
