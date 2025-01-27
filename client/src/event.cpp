@@ -262,12 +262,4 @@ void Event::split_str(const std::string &line, char delimiter, std::vector<std::
     while (std::getline(ss, token, delimiter)) {
         tokens.push_back(token);
     }
-<<<<<<< HEAD
-<<<<<<< HEAD
 }
-=======
-} */
->>>>>>> e7c5557c12388fd180e007bcc733488ef660e293
-=======
-}
->>>>>>> 483eb8990f210e68be85a48173a898645340bc34
