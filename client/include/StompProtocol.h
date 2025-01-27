@@ -33,20 +33,20 @@ public:
     void socketLoop();// read frames from server
 
     //procces the user input
-    void processUserCommand(const string &line);
+    void processUserCommand(const std::string &line);
 
     //process frames from the server
-    void processServerFrame(const string &frame);
+    void processServerFrame(const std::string &frame);
 
     //send the frame within the connection handler
-    void sendFrame(const string &frame);
+    void sendFrame(const std::string &frame);
 
-    void handleLogin(const string &hostPort, const string &user, const string &pass);
-    void handleJoinChannel(const string &channelName);
-    void handleExitChannel(const string &channelName);
-    void handleReport(const string &filePath);
+    void handleLogin(const std::string &hostPort, const std::string &user, const std::string &pass);
+    void handleJoinChannel(const std::string &channelName);
+    void handleExitChannel(const std::string &channelName);
+    void handleReport(const std::string &filePath);
     //need to implement summary ***********chen
-    void handleSummary(const string &channelName, const string &user, const string &filePath);
+    void handleSummary(const std::string &channelName, const std::string &user, const std::string &filePath);
     void handleLogout();
 
     //for handling receipt method
