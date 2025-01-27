@@ -15,7 +15,7 @@ using namespace std;
 
 //constructor
 StompProtocol::StompProtocol()
-: connectionHandler(nullptr),connected(false),userName(""),socketThread(),subIdCounter(0),receiptCounter(0),
+: connectionHandler(nullptr),connected(false), shouldTerminate(false),userName(""),socketThread(),subIdCounter(0),receiptCounter(0),
   receiptToAction(), channelToSubId(), allEvents(), subscribedChannels(){}
 
 //destructor
@@ -46,6 +46,7 @@ void StompProtocol::run() {
 
 void StompProtocol::socketLoop(){
     std::cout << "in the socket loop"<< std::endl;
+    //while (!shouldTerminate && connected)
     while (true) {
         if (!connected) {
             std::cout << "breaking the loop"<< std::endl;

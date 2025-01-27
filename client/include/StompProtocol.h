@@ -9,6 +9,7 @@ class StompProtocol{
 private:
     ConnectionHandler* connectionHandler;
     std::atomic<bool> connected;  //if the client is logged in
+    std::atomic<bool> shouldTerminate;  //if the client should terminate
     std::string userName; //active user
     std::thread socketThread; //the thread that handles recieved frames
 
