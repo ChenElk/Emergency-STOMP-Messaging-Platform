@@ -3,7 +3,7 @@ all: clean compile link run
 
 # Linking step
 link:
-	g++ -o bin/StompClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o bin/Frame.o -lpthread
+	g++ -o bin/StompClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o -lpthread
 
 # Compilation step
 compile:
@@ -11,7 +11,6 @@ compile:
 	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/event.o src/event.cpp
 	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/StompClient.o src/StompClient.cpp
 	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/StompProtocol.o src/StompProtocol.cpp
-	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/Frame.o src/Frame.cpp
 
 # Cleaning step
 clean:
