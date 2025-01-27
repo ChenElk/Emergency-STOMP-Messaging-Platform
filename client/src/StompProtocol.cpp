@@ -43,10 +43,11 @@ void StompProtocol::run() {
     //waiting for the socket thread to finish
     socketThread.join();
 }
-
 void StompProtocol::socketLoop(){
+    std::cout << "in the socket loop"<< std::endl;
     while (true) {
         if (!connected) {
+            std::cout << "breaking the loop"<< std::endl;
             break;
         }
 
@@ -262,7 +263,7 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //this username is active
     userName = username;
-
+    connected = true;
     // craete CONNECT frame
     stringstream frame;
     frame << "CONNECT\n"

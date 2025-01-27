@@ -10,7 +10,6 @@ public class EchoProtocol implements MessagingProtocol<String> {
     private boolean shouldTerminate = false;
     @Override
     public void start(int connectionId, Connections<String> connections) {
-        // TODO Auto-generated method stub
 
     }
     @Override

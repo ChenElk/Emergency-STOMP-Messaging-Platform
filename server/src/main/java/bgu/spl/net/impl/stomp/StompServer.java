@@ -13,6 +13,7 @@ public class StompServer {
         
         try{
             port =  Integer.parseInt(args[0]);
+
         } catch(NumberFormatException e){
             System.out.println("Port number "+args[0]+ " is invalid");
             return;
