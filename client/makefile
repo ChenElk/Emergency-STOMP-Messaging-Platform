@@ -3,7 +3,7 @@ all: clean compile link run
 
 # Linking step
 link:
-	g++ -o bin/StompClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o bin/Frame.o -lpthread
+	g++ -o bin/StompClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o -lpthread
 
 # Compilation step
 compile:
