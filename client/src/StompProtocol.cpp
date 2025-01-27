@@ -53,7 +53,6 @@ void StompProtocol::socketLoop(){
         }
 
         string frame;
-        std::cout << "frame received"<< frame<< std::endl;
         //recieve the frame
         if (!connectionHandler->getFrameAscii(frame, '\0')) { //check if the delimiter is good *******chen
             //the connection is closed or error
@@ -218,7 +217,7 @@ void StompProtocol::processServerFrame(const string &frame) {
     //we need to close the connection
     else if (command == "ERROR") {
         string msg = headers["message"];
-        cerr << "ERROR from server: " << msg << endl;
+        cerr << msg << endl;
         //close the connection
         disconnect(0);
     }

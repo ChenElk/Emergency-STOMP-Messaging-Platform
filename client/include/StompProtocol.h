@@ -58,5 +58,5 @@ public:
     //convert the epoch to string
     std::string epoch_to_date(int seconds);
 
-    void disconnect(int frame)
+    void disconnect(int frame);
 };

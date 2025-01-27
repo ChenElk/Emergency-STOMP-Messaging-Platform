@@ -26,7 +26,9 @@ public class ConnectionsImpl<T> implements Connections<T> {
     public boolean send(int connectionId, T msg) {
         ConnectionHandler<T> handler = clients.get(connectionId); //recieved the connection handler of this client
         if (handler != null) {
+            System.out.println("handler is not null for connection"+ connectionId);
             handler.send(msg);
+            System.out.println("sending within the connection handler" + msg.toString());
             return true; //client connected
         }
         return false; //client not connected

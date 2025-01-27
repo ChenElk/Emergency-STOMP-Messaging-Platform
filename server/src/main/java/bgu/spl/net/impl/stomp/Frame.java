@@ -22,6 +22,9 @@ public class Frame {
         String login = extractHeader(lines, "login");
         String passcode = extractHeader(lines, "passcode");
 
+        //add the connection handler and the connection id to the map
+        connectionsInstance.addConnection(connectionId, handler);
+
         //handle socket error and client already logged in in the client************chen
         String connect= connectionsInstance.connect(login, passcode, getConnectionId());
 
@@ -37,7 +40,6 @@ public class Frame {
         }
         //the login success
         if(connect.equals("login success")){
-            connectionsInstance.addConnection(connectionId, handler);
             System.out.println("send connected in frame handle connect");
             sendConnected(version);
             System.out.println("Login successful");
@@ -107,6 +109,7 @@ public class Frame {
 
         connectionsInstance.disconnect(getConnectionId());
         sendReceipt(Integer.parseInt(receiptId));
+        System.out.println("sending receipt frame " + receiptId);
     }
 
 
@@ -120,11 +123,12 @@ public class Frame {
         errorFrame= errorFrame+ "message:" + message + "\n\n\u0000";
         
         connectionsInstance.send(getConnectionId(), errorFrame);
+        System.out.println("sending error frame " + errorFrame);
     }
 
     public void sendConnected(String version) {
         String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
-        System.out.println("sendindg this message in connections send: "+ connectedFrame);
+        System.out.println("sendindg connected frame: "+ connectedFrame);
         connectionsInstance.send(getConnectionId(), connectedFrame);
     }
 

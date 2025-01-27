@@ -37,7 +37,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         String command = lines[0].trim();
 
         if(command.equals("CONNECT"))
-            frame.handleConnect(lines, handler);
+            frame.handleConnect(lines, getConnectionHandler());
         
         else if(command.equals("SEND"))
             frame.handleSend(lines);
