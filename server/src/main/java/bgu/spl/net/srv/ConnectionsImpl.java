@@ -26,9 +26,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
     public boolean send(int connectionId, T msg) {
         ConnectionHandler<T> handler = clients.get(connectionId); //recieved the connection handler of this client
         if (handler != null) {
-            System.out.println("handler is not null for connection"+ connectionId);
             handler.send(msg);
-            System.out.println("sending within the connection handler" + msg.toString());
             return true; //client connected
         }
         return false; //client not connected
@@ -67,10 +65,6 @@ public class ConnectionsImpl<T> implements Connections<T> {
 
         clients.remove(connectionId);
         loggedInUsers.values().removeIf(id -> id.equals(connectionId));
-
-        System.out.println("[disconnect] Current loggedInUsers: " + loggedInUsers);
-        System.out.println("[disconnect] Current clients: " + clients);
-        System.out.println("[disconnect] Current subscriptions: " + subscriptions);
     }
 
     public void addConnection(int connectionId, ConnectionHandler<T> handler) {
@@ -128,13 +122,11 @@ public class ConnectionsImpl<T> implements Connections<T> {
     public String connect(String username, String password, Integer connectionId) {
         //String result="";
         if(userLogedIn(username)){
-            System.out.println("[connect] User already logged in: " + username);
             return "already logged in";
         }   
         
         if(isUserNameExists(username)){
             if(!isPasswordCorrect(username, password)){
-                System.out.println("[connect] Wrong password for user: " + username);
                 return "wrong password";
             }
         } else {
@@ -142,10 +134,8 @@ public class ConnectionsImpl<T> implements Connections<T> {
         }
 
         if (loggedInUsers.putIfAbsent(username, connectionId) != null) {
-            System.out.println("[connect] User already logged in: " + username);
             return "already logged in";
         }
-        System.out.println("[connect] login success for: " + username);
         return "login success";
     }
 

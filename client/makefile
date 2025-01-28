@@ -2,7 +2,7 @@ all: clean compile link run
 
 # Linking step
 link:
-	g++ -o bin/StompClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o -lpthread
+	g++ -o bin/StompEMIClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o -lpthread
 
 # Compilation step
 compile:
@@ -17,7 +17,7 @@ clean:
 
 # Run the compiled program
 run:
-	./bin/StompClient
+	./bin/StompEMIClient
 
 # Run the program with Valgrind
 c: all

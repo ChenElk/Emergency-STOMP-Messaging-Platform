@@ -28,9 +28,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         //if the message is empty, ignore it
         if (msg.trim().isEmpty()) {
             return;
-        }
-        System.out.println("Process: " + msg);
-        
+        }        
         String[] lines = msg.split("\n");
         String command = lines[0].trim();
 

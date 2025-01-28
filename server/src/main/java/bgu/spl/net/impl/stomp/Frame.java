@@ -40,13 +40,11 @@ public class Frame {
         }
         //the login success
         if(connect.equals("login success")){
-            System.out.println("send connected in frame handle connect");
             sendConnected(version);
             System.out.println("Login successful");
             return;
         }
         else{
-            System.out.println("[handleConnect] Unexpected connect result: " + connect);
             sendError("Unexpected server error", -1);
         }
     }
@@ -112,7 +110,6 @@ public class Frame {
         String receiptId = extractHeader(lines, "receipt");
 
         sendReceipt(Integer.parseInt(receiptId));
-        System.out.println("sending receipt frame " + receiptId);
 
         //put the thread to sleep that the client will be able to process the receipt frame before termination
         try {
@@ -136,12 +133,10 @@ public class Frame {
         errorFrame= errorFrame+ "message:" + message + "\n\n\u0000";
         
         connectionsInstance.send(getConnectionId(), errorFrame);
-        System.out.println("sending error frame " + errorFrame);
     }
 
     public void sendConnected(String version) {
         String connectedFrame = "CONNECTED\nversion:" + version + "\n\n\u0000";
-        System.out.println("sendindg connected frame: "+ connectedFrame);
         connectionsInstance.send(getConnectionId(), connectedFrame);
     }
 
