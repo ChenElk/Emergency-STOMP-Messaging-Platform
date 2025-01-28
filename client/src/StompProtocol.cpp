@@ -50,7 +50,7 @@ void StompProtocol::run() {
 void StompProtocol::socketLoop(){
     try{
     std::cout << "[socketLoop] started." << std::endl;
-    while (!shouldTerminate && connected){
+    while (!shouldTerminate){
         
         if (connectionHandler == nullptr) {
             std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
@@ -240,9 +240,15 @@ void StompProtocol::processServerFrame(const string &frame) {
     else if (command == "ERROR") {
         string msg = headers["message"];
         cerr << msg << endl;
-
-        //sends disconnect frame for gracefull sutdown
+        if(msg == "User already logged in"){
+            connected=false;
+        }
+        else{
+            //sends disconnect frame for gracefull sutdown
         handleLogout();
+        }
+
+        
 
     }
     else {
@@ -526,7 +532,7 @@ void StompProtocol::handleLogout() {
         cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
         return receiptProcessed;
     });
-    
+
     cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
 
     if (socketThread.joinable()) {
@@ -572,7 +578,7 @@ void StompProtocol::handleReceipt(int receiptId) {
         cout << "Disconnected from server" << endl;
 
         {
-        std::lock_guard<std::mutex> lock(receiptMutex);
+        //std::lock_guard<std::mutex> lock(receiptMutex);
         receiptProcessed = true;
         cout << "[handleReceipt] Receipt processed set to true" << endl;
 
@@ -609,7 +615,6 @@ void StompProtocol::reset(){
     shouldTerminate.store(false);
     
     userName.clear();
-    cout << "[reset] Locking receiptMutex..." << endl;
 
     
     receiptProcessed = false;
