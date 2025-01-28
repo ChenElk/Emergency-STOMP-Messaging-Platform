@@ -144,7 +144,6 @@ names_and_events parseEventsFile(std::string json_path)
 }
 
 Event Event::parseEventFromBody( std::string &channelName, std::string &body){
-    // Variables matching your Event constructor
     std::string city;
     std::string eventName;
     int dateTime = 0;
@@ -244,7 +243,6 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
         }
     }
 
-    // Now we can build the Event using your existing constructor
     Event e(channelName, city, eventName, dateTime, description, generalInfo);
 
     // If you want to store who reported it:

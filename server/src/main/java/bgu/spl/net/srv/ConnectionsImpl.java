@@ -67,6 +67,10 @@ public class ConnectionsImpl<T> implements Connections<T> {
 
         clients.remove(connectionId);
         loggedInUsers.values().removeIf(id -> id.equals(connectionId));
+
+        System.out.println("[disconnect] Current loggedInUsers: " + loggedInUsers);
+        System.out.println("[disconnect] Current clients: " + clients);
+        System.out.println("[disconnect] Current subscriptions: " + subscriptions);
     }
 
     public void addConnection(int connectionId, ConnectionHandler<T> handler) {
@@ -122,34 +126,27 @@ public class ConnectionsImpl<T> implements Connections<T> {
 
     //check if the username and the password fits, if there is no user, creates new one
     public String connect(String username, String password, Integer connectionId) {
-        String result="";
+        //String result="";
         if(userLogedIn(username)){
-            result = "already logged in";
             System.out.println("[connect] User already logged in: " + username);
+            return "already logged in";
         }   
         
-        else if(isUserNameExists(username)){
+        if(isUserNameExists(username)){
             if(!isPasswordCorrect(username, password)){
-                result = "wrong password";
                 System.out.println("[connect] Wrong password for user: " + username);
-
+                return "wrong password";
             }
-            else{
-                result = "login success";  
-            }
+        } else {
+            usersAndPasswords.put(username, password);
         }
 
-        else{
-            if(!isUserNameExists(username)){
-                usersAndPasswords.put(username, password);
-            }
-            loggedInUsers.put(username, connectionId);
-            result = "login success";
-            System.out.println("[connect] Login success for user: " + username);
-            
+        if (loggedInUsers.putIfAbsent(username, connectionId) != null) {
+            System.out.println("[connect] User already logged in: " + username);
+            return "already logged in";
         }
-        System.out.println("[connect] method send: " + result);
-        return result;
+        System.out.println("[connect] login success for: " + username);
+        return "login success";
     }
 
     public boolean isUserNameExists(String username){

@@ -53,7 +53,7 @@ void StompProtocol::socketLoop(){
     while (!shouldTerminate && connected){
         
         if (connectionHandler == nullptr) {
-            //std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
+            std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
             break;
         }
         
@@ -62,7 +62,7 @@ void StompProtocol::socketLoop(){
         bool success = connectionHandler->getFrameAscii(frame, '\0'); //check if the delimiter is good *******chen
             
         if (!success) {//the connection is closed or error
-            //std::cerr << "[socketLoop] reading from server failed => break" << std::endl;
+            std::cerr << "[socketLoop] reading from server failed => break" << std::endl;
             break;
         }
 
@@ -434,7 +434,11 @@ void StompProtocol::handleReport(const string &filePath) {
 }
 
 void StompProtocol::handleSummary(const string &channelName, const string &user, const string &filePath) {
-    
+    if(!connected){
+        cout<< "Not connected to server. Please login first." <<endl;
+        return;
+    }
+
     //retrieve the vector of events that the user reported to this channel
     vector<Event> &vector = allEvents[channelName][user];
     if (vector.empty()) {
@@ -538,8 +542,12 @@ void StompProtocol::handleLogout() {
         cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
         return receiptProcessed;
     });
+    
+    cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
 
     if (socketThread.joinable()) {
+        cout << "[handleLogout] trying to join: " << receiptProcessed << endl;
+
         socketThread.join();
     } 
 
