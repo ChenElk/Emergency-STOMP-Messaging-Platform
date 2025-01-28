@@ -45,6 +45,10 @@ public class Frame {
             System.out.println("Login successful");
             return;
         }
+        else{
+            System.out.println("[handleConnect] Unexpected connect result: " + connect);
+            sendError("Unexpected server error", -1);
+        }
     }
 
     public void handleSend(String[] lines) {
