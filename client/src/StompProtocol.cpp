@@ -265,7 +265,6 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //split host:port
     string host = hostPort.substr(0, hostPort.find(':'));
-        cout<<"host:" << host <<endl;
     string portStr = hostPort.substr(hostPort.find(':') + 1);
     short port;
 
@@ -279,7 +278,7 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
         return;
     }
 
-    if (host.length() < 7 || port < 1) {
+    if (host.length() < 7 || host.length() > 15 || port < 1) {
         cout << "host:port are illegal" << endl;
         return;
     }
