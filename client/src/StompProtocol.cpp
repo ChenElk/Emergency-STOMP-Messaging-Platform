@@ -40,7 +40,7 @@ void StompProtocol::run() {
         //execute the process user command method, that reads the input
         processUserCommand(line);
 
-        if (shouldTerminate) { //chen added
+        if (shouldTerminate) {
             cout<< "[run] breaking the loop" <<endl;
             break;
         }
@@ -271,7 +271,23 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //split host:port
     string host = hostPort.substr(0, hostPort.find(':'));
-    short port = stoi(hostPort.substr(hostPort.find(':') + 1));
+    string portStr = hostPort.substr(hostPort.find(':') + 1);
+    short port;
+
+    try {
+        port = stoi(portStr);
+    } catch (invalid_argument& e) {
+        cout << "host:port are illegal" << endl;
+        return;
+    } catch (out_of_range& e) {
+        cout << "host:port are illegal" << endl;
+        return;
+    }
+
+    if (host.length() < 7 || host.length() > 15 || port < 1) {
+        cout << "host:port are illegal" << endl;
+        return;
+    }
 
     //create new connectionHandler for this session
     if (connectionHandler != nullptr) {
@@ -584,7 +600,6 @@ void StompProtocol::handleReceipt(int receiptId) {
 
         }
 
-        //cout << "[handleReceipt] Notified waiting thread" << endl;
         receiptCondition.notify_one();
         
     }
@@ -618,19 +633,8 @@ void StompProtocol::reset(){
 
     
     receiptProcessed = false;
-    //cout << "[reset] receiptProcessed set to false." << endl;
-    
-
-    //cout << "[reset] receiptMutex unlocked." << endl;
-    //cout << "[reset] receiptToAction size before clear: " << receiptToAction.size() << endl;
     receiptToAction.clear();
-    //cout << "[reset] receiptToAction cleared." << endl;
-    //cout << "[reset] channelToSubId size before clear: " << channelToSubId.size() << endl;
     channelToSubId.clear();
-    //cout << "[reset] channelToSubId cleared." << endl;
-    //cout << "[reset] subscribedChannels size before clear: " << subscribedChannels.size() << endl;
     subscribedChannels.clear();
-    //cout << "[reset] subscribedChannels cleared." << endl;
 
-    //cout << "[reset] Reset process completed" << endl;
 }

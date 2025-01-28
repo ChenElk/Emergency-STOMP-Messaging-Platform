@@ -150,7 +150,6 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
     std::string description;
     std::map<std::string, std::string> generalInfo;
 
-    // We might also see a "user:" line, which you'll use to later call setEventOwnerUser(...)
     std::string reportedUser;
 
     // We'll keep track of whether we're currently reading
@@ -161,7 +160,6 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
     std::stringstream ss(body);
     std::string line;
     while (std::getline(ss, line)) {
-        // skip empty lines if you want
         if (line.empty()) {
             continue;
         }
@@ -205,7 +203,6 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
                 // store key->val in the map
                 if (inGeneralInfo) {
                     // e.g. " active" => note the leading space
-                    // You can strip it off if you like
                     generalInfo[key] = val;
                 }
                 else if (inDescription) {
@@ -245,8 +242,6 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
 
     Event e(channelName, city, eventName, dateTime, description, generalInfo);
 
-    // If you want to store who reported it:
-    // "reportedUser" might have a leading space if you didn't trim; optionally fix it
     if (!reportedUser.empty()) {
         e.setEventOwnerUser(reportedUser);
     }

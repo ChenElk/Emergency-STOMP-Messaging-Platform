@@ -20,8 +20,6 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         this.connectionsInstance= (ConnectionsImpl<String>) connections;
         this.handler= null;
         
-
-        System.out.println("Protocol started for connectionId: " + connectionId); //for debug **** chen delete
     }
 
     @Override
