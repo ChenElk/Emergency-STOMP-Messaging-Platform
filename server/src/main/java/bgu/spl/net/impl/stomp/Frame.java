@@ -110,10 +110,11 @@ public class Frame {
         sendReceipt(Integer.parseInt(receiptId));
         System.out.println("sending receipt frame " + receiptId);
 
+        //put the thread to sleep that the client will be able to process the receipt frame before termination
         try {
-            Thread.sleep(100); // Delay in milliseconds
+            Thread.sleep(100); //delay in milliseconds
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt(); // Restore interrupt status
+            Thread.currentThread().interrupt(); //restore
         }
 
         connectionsInstance.disconnect(getConnectionId());

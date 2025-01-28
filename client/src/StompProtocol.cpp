@@ -46,8 +46,15 @@ void StompProtocol::run() {
 }
 
 void StompProtocol::socketLoop(){
-    std::cout << "in the socket loop"<< std::endl;
+    try{
+    std::cout << "[socketLoop] started." << std::endl;
     while (!shouldTerminate && connected){
+        
+        if (connectionHandler == nullptr) {
+            std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
+            break;
+        }
+        
         string frame;
         //recieve the frame
         bool success = connectionHandler->getFrameAscii(frame, '\0'); //check if the delimiter is good *******chen
@@ -56,6 +63,8 @@ void StompProtocol::socketLoop(){
             std::cerr << "[socketLoop] reading from server failed => break" << std::endl;
             break;
         }
+
+        std::cout << "[socketLoop] Received frame: " << frame << std::endl;
         processServerFrame(frame);
     }
     //if we end the loop, we no longer connected or have an error
@@ -65,11 +74,20 @@ void StompProtocol::socketLoop(){
     }
 
     //closing the socket
-    if (connectionHandler) {
+    if (connectionHandler == nullptr) {
+    std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
+    }
+    else {
         connectionHandler->close();
     }
 
     std::cout << "[socketLoop] ended." << std::endl;
+
+    } catch (const std::exception& e) {
+        std::cerr << "[socketLoop] Exception: " << e.what() << std::endl;
+    } catch (...) {
+        std::cerr << "[socketLoop] Unknown exception" << std::endl;
+    }
 }
 
 void StompProtocol::processUserCommand(const string &line) {
@@ -270,7 +288,7 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
     //initialize the thread
     cout<< "create the socket thread" << endl;
     socketThread = thread(&StompProtocol::socketLoop, this);
-    socketThread.detach(); //join and not blocking
+    //socketThread.detach(); //join the thread
 
     // craete CONNECT frame
     stringstream frame;
@@ -476,7 +494,7 @@ void StompProtocol::handleSummary(const string &channelName, const string &user,
 
 void StompProtocol::handleLogout() {
     if (!connected) {
-        cout << "Not connected, can't logout" << endl;
+        cout << " Not connected, can't logout" << endl;
         return;
     }
 
@@ -492,16 +510,34 @@ void StompProtocol::handleLogout() {
           << '\0';
 
     sendFrame(frame.str());
+    cout << "[handleLogout] DISCONNECT frame sent with receiptId: " << receiptId << endl;
+
     //we wait for RECEIPT from server
 
     std::unique_lock<std::mutex> lock(receiptMutex);
-    receiptCondition.wait(lock, [this]() { return receiptProcessed; });
+    cout << "[handleLogout] Waiting for RECEIPT frame..." << endl;
+
+    receiptCondition.wait(lock, [this]() {
+        cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
+        return receiptProcessed;
+    });
+
+    if (socketThread.joinable()) {
+        std::cout << "[handleLogout] joining socketThread now\n";
+        socketThread.join();
+    } 
+
+    reset();
 
     shouldTerminate = true;
+    std::cout << "[handleLogout] completed graceful shutdown.\n";
+
 }
 
 
 void StompProtocol::handleReceipt(int receiptId) {
+    cout << "[handleReceipt] Received receiptId: " << receiptId << endl;
+
     auto it = receiptToAction.find(receiptId);
     if (it == receiptToAction.end()) {
         // unknown receipt
@@ -522,18 +558,34 @@ void StompProtocol::handleReceipt(int receiptId) {
         channelToSubId.erase(param);
     }
     else if (action == "LOGOUT") {
+        
+        cout << "[handleReceipt] Server acknowledged LOGOUT" << endl;
+
+        connected = false;
+        shouldTerminate = true;
         //the server acknowledges our DISCONNECT
         cout << "Disconnected from server" << endl;
 
         {
         std::lock_guard<std::mutex> lock(receiptMutex);
         receiptProcessed = true;
+        cout << "[handleReceipt] Receipt processed set to true" << endl;
+
         }
 
+        cout << "[handleReceipt] Notified waiting thread in handleLogout" << endl;
         receiptCondition.notify_one();
 
+        /*if (socketThread.joinable()) {
+            cout << "[handleReceipt] Joining socket thread before reset" << endl;
+
+            socketThread.join(); // Wait for the thread to finish
+            cout << "[handleReceipt] Socket thread joined" << endl;
+
+        } */
+        //cout << "[handleReceipt] Calling reset after LOGOUT receipt" << endl;
         //resets all the fields
-        reset();
+        //reset();
         
     }
 
@@ -557,6 +609,8 @@ string StompProtocol::epoch_to_date(int seconds) {
 }
 
 void StompProtocol::reset(){
+    cout << "[reset] Starting reset process..." << endl;
+
     connected.store(false);
     shouldTerminate.store(false);
     userName.clear();
@@ -569,4 +623,7 @@ void StompProtocol::reset(){
     receiptToAction.clear();
     channelToSubId.clear();
     subscribedChannels.clear();
+
+    cout << "[reset] Reset process completed" << endl;
+
 }
