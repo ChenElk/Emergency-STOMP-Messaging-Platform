@@ -521,7 +521,7 @@ void StompProtocol::handleLogout() {
     //cout << "[handleLogout] Waiting for RECEIPT frame..." << endl;
 
     receiptCondition.wait(lock, [this]() {
-        //cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
+        cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
         return receiptProcessed;
     });
 
@@ -563,18 +563,19 @@ void StompProtocol::handleReceipt(int receiptId) {
         //cout << "[handleReceipt] Server acknowledged LOGOUT" << endl;
 
         connected = false;
-        //shouldTerminate = true;
+        shouldTerminate = true;
+        cout << "[handle receipt] should terminate is true" << endl;
         //the server acknowledges our DISCONNECT
         cout << "Disconnected from server" << endl;
 
         {
         std::lock_guard<std::mutex> lock(receiptMutex);
         receiptProcessed = true;
-        //cout << "[handleReceipt] Receipt processed set to true" << endl;
+        cout << "[handleReceipt] Receipt processed set to true" << endl;
 
         }
 
-        //cout << "[handleReceipt] Notified waiting thread in handleLogout" << endl;
+        cout << "[handleReceipt] Notified waiting thread" << endl;
         receiptCondition.notify_one();
 
         /*if (socketThread.joinable()) {
@@ -614,16 +615,26 @@ void StompProtocol::reset(){
 
     connected.store(false);
     shouldTerminate.store(false);
+    
     userName.clear();
+    cout << "[reset] Locking receiptMutex..." << endl;
 
-    {
-        std::lock_guard<std::mutex> lock(receiptMutex);
+    
+        //std::lock_guard<std::mutex> lock(receiptMutex);
         receiptProcessed = false;
-    }
+        cout << "[reset] receiptProcessed set to false." << endl;
+    
 
+    cout << "[reset] receiptMutex unlocked." << endl;
+    cout << "[reset] receiptToAction size before clear: " << receiptToAction.size() << endl;
     receiptToAction.clear();
+    cout << "[reset] receiptToAction cleared." << endl;
+    cout << "[reset] channelToSubId size before clear: " << channelToSubId.size() << endl;
     channelToSubId.clear();
+    cout << "[reset] channelToSubId cleared." << endl;
+    cout << "[reset] subscribedChannels size before clear: " << subscribedChannels.size() << endl;
     subscribedChannels.clear();
+    cout << "[reset] subscribedChannels cleared." << endl;
 
     cout << "[reset] Reset process completed" << endl;
 }
