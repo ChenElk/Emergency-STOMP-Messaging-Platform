@@ -151,8 +151,7 @@ void StompProtocol::processUserCommand(const string &line) {
         handleLogout();
     }
     else {
-        //cout << "Unknown command" << endl;
-        return;
+        cout << "Unknown command" << endl;
     }
 }
 
@@ -518,7 +517,6 @@ void StompProtocol::handleLogout() {
     //we wait for RECEIPT from server
 
     std::unique_lock<std::mutex> lock(receiptMutex);
-    //cout << "[handleLogout] Waiting for RECEIPT frame..." << endl;
 
     receiptCondition.wait(lock, [this]() {
         cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
@@ -526,7 +524,6 @@ void StompProtocol::handleLogout() {
     });
 
     if (socketThread.joinable()) {
-        //std::cout << "[handleLogout] joining socketThread now\n";
         socketThread.join();
     } 
 
@@ -560,8 +557,6 @@ void StompProtocol::handleReceipt(int receiptId) {
     }
     else if (action == "LOGOUT") {
         
-        //cout << "[handleReceipt] Server acknowledged LOGOUT" << endl;
-
         connected = false;
         shouldTerminate = true;
         cout << "[handle receipt] should terminate is true" << endl;
@@ -575,19 +570,8 @@ void StompProtocol::handleReceipt(int receiptId) {
 
         }
 
-        cout << "[handleReceipt] Notified waiting thread" << endl;
+        //cout << "[handleReceipt] Notified waiting thread" << endl;
         receiptCondition.notify_one();
-
-        /*if (socketThread.joinable()) {
-            cout << "[handleReceipt] Joining socket thread before reset" << endl;
-
-            socketThread.join(); // Wait for the thread to finish
-            cout << "[handleReceipt] Socket thread joined" << endl;
-
-        } */
-        //cout << "[handleReceipt] Calling reset after LOGOUT receipt" << endl;
-        //resets all the fields
-        //reset();
         
     }
 
@@ -620,21 +604,20 @@ void StompProtocol::reset(){
     cout << "[reset] Locking receiptMutex..." << endl;
 
     
-        //std::lock_guard<std::mutex> lock(receiptMutex);
-        receiptProcessed = false;
-        cout << "[reset] receiptProcessed set to false." << endl;
+    receiptProcessed = false;
+    //cout << "[reset] receiptProcessed set to false." << endl;
     
 
-    cout << "[reset] receiptMutex unlocked." << endl;
-    cout << "[reset] receiptToAction size before clear: " << receiptToAction.size() << endl;
+    //cout << "[reset] receiptMutex unlocked." << endl;
+    //cout << "[reset] receiptToAction size before clear: " << receiptToAction.size() << endl;
     receiptToAction.clear();
-    cout << "[reset] receiptToAction cleared." << endl;
-    cout << "[reset] channelToSubId size before clear: " << channelToSubId.size() << endl;
+    //cout << "[reset] receiptToAction cleared." << endl;
+    //cout << "[reset] channelToSubId size before clear: " << channelToSubId.size() << endl;
     channelToSubId.clear();
-    cout << "[reset] channelToSubId cleared." << endl;
-    cout << "[reset] subscribedChannels size before clear: " << subscribedChannels.size() << endl;
+    //cout << "[reset] channelToSubId cleared." << endl;
+    //cout << "[reset] subscribedChannels size before clear: " << subscribedChannels.size() << endl;
     subscribedChannels.clear();
-    cout << "[reset] subscribedChannels cleared." << endl;
+    //cout << "[reset] subscribedChannels cleared." << endl;
 
-    cout << "[reset] Reset process completed" << endl;
+    //cout << "[reset] Reset process completed" << endl;
 }

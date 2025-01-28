@@ -125,11 +125,17 @@ public class ConnectionsImpl<T> implements Connections<T> {
         String result="";
         if(userLogedIn(username)){
             result = "already logged in";
+            System.out.println("[connect] User already logged in: " + username);
         }   
         
         else if(isUserNameExists(username)){
             if(!isPasswordCorrect(username, password)){
                 result = "wrong password";
+                System.out.println("[connect] Wrong password for user: " + username);
+
+            }
+            else{
+                result = "login success";  
             }
         }
 
@@ -139,9 +145,10 @@ public class ConnectionsImpl<T> implements Connections<T> {
             }
             loggedInUsers.put(username, connectionId);
             result = "login success";
+            System.out.println("[connect] Login success for user: " + username);
             
         }
-
+        System.out.println("[connect] method send: " + result);
         return result;
     }
 
