@@ -36,10 +36,12 @@ void StompProtocol::run() {
         if (!getline(cin, line)) {
             break;
         }
+        cout<< "[run] get line succeed" << endl;
         //execute the process user command method, that reads the input
         processUserCommand(line);
 
         if (shouldTerminate) { //chen added
+            cout<< "[run] breaking the loop" <<endl;
             break;
         }
     }
@@ -51,7 +53,7 @@ void StompProtocol::socketLoop(){
     while (!shouldTerminate && connected){
         
         if (connectionHandler == nullptr) {
-            std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
+            //std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
             break;
         }
         
@@ -60,7 +62,7 @@ void StompProtocol::socketLoop(){
         bool success = connectionHandler->getFrameAscii(frame, '\0'); //check if the delimiter is good *******chen
             
         if (!success) {//the connection is closed or error
-            std::cerr << "[socketLoop] reading from server failed => break" << std::endl;
+            //std::cerr << "[socketLoop] reading from server failed => break" << std::endl;
             break;
         }
 
@@ -91,6 +93,7 @@ void StompProtocol::socketLoop(){
 }
 
 void StompProtocol::processUserCommand(const string &line) {
+    cout<< "[proc user command] " << line<< endl;
     stringstream input(line);
     vector<string> parts;
     string token;
@@ -154,7 +157,7 @@ void StompProtocol::processUserCommand(const string &line) {
 }
 
 void StompProtocol::processServerFrame(const string &frame) {
-    std::cout<< "processServerFrame, recieved frame: " << frame << std::endl;
+    std::cout<< "[processServerFrame] recieved frame: " << frame << std::endl;
 
     //seperate the frame into lines
     vector<string> lines;
@@ -515,21 +518,19 @@ void StompProtocol::handleLogout() {
     //we wait for RECEIPT from server
 
     std::unique_lock<std::mutex> lock(receiptMutex);
-    cout << "[handleLogout] Waiting for RECEIPT frame..." << endl;
+    //cout << "[handleLogout] Waiting for RECEIPT frame..." << endl;
 
     receiptCondition.wait(lock, [this]() {
-        cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
+        //cout << "[handleLogout] Receipt condition evaluated: " << receiptProcessed << endl;
         return receiptProcessed;
     });
 
     if (socketThread.joinable()) {
-        std::cout << "[handleLogout] joining socketThread now\n";
+        //std::cout << "[handleLogout] joining socketThread now\n";
         socketThread.join();
     } 
 
     reset();
-
-    shouldTerminate = true;
     std::cout << "[handleLogout] completed graceful shutdown.\n";
 
 }
@@ -559,21 +560,21 @@ void StompProtocol::handleReceipt(int receiptId) {
     }
     else if (action == "LOGOUT") {
         
-        cout << "[handleReceipt] Server acknowledged LOGOUT" << endl;
+        //cout << "[handleReceipt] Server acknowledged LOGOUT" << endl;
 
         connected = false;
-        shouldTerminate = true;
+        //shouldTerminate = true;
         //the server acknowledges our DISCONNECT
         cout << "Disconnected from server" << endl;
 
         {
         std::lock_guard<std::mutex> lock(receiptMutex);
         receiptProcessed = true;
-        cout << "[handleReceipt] Receipt processed set to true" << endl;
+        //cout << "[handleReceipt] Receipt processed set to true" << endl;
 
         }
 
-        cout << "[handleReceipt] Notified waiting thread in handleLogout" << endl;
+        //cout << "[handleReceipt] Notified waiting thread in handleLogout" << endl;
         receiptCondition.notify_one();
 
         /*if (socketThread.joinable()) {
@@ -609,7 +610,7 @@ string StompProtocol::epoch_to_date(int seconds) {
 }
 
 void StompProtocol::reset(){
-    cout << "[reset] Starting reset process..." << endl;
+    cout << "[reset] Starting reset process" << endl;
 
     connected.store(false);
     shouldTerminate.store(false);
@@ -625,5 +626,4 @@ void StompProtocol::reset(){
     subscribedChannels.clear();
 
     cout << "[reset] Reset process completed" << endl;
-
 }

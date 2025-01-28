@@ -33,7 +33,6 @@ bool ConnectionHandler::connect() {
 }
 
 bool ConnectionHandler::getBytes(char bytes[], unsigned int bytesToRead) {
-	std::cout<< "get bytes"<<std::endl;
 	size_t tmp = 0;
 	boost::system::error_code error;
 	try {
@@ -50,7 +49,6 @@ bool ConnectionHandler::getBytes(char bytes[], unsigned int bytesToRead) {
 }
 
 bool ConnectionHandler::sendBytes(const char bytes[], int bytesToWrite) {
-	std::cout<< "send bytes"<<std::endl;
 	int tmp = 0;
 	boost::system::error_code error;
 	try {
