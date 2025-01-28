@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-Channel ambulance
-=======
 Channel chen
->>>>>>> 52032336f94457b758fa55681d8e58f335ac38d4
 Stats:
 Total: 0
 active: 0

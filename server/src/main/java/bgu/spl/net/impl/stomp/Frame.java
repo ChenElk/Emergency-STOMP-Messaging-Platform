@@ -166,7 +166,6 @@ public class Frame {
         //send the message to all subscribers of the destination
         connectionsInstance.send(topic, body);
     
-        System.out.println("Message sent to channel: " + topic); //just for debug, needs to delete
     }
 
     public void sendReceipt(int receiptId) {

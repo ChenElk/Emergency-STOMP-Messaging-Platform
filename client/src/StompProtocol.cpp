@@ -40,7 +40,7 @@ void StompProtocol::run() {
         //execute the process user command method, that reads the input
         processUserCommand(line);
 
-        if (shouldTerminate) { //chen added
+        if (shouldTerminate) {
             cout<< "[run] breaking the loop" <<endl;
             break;
         }
@@ -594,7 +594,6 @@ void StompProtocol::handleReceipt(int receiptId) {
 
         }
 
-        //cout << "[handleReceipt] Notified waiting thread" << endl;
         receiptCondition.notify_one();
         
     }
@@ -629,19 +628,8 @@ void StompProtocol::reset(){
 
     
     receiptProcessed = false;
-    //cout << "[reset] receiptProcessed set to false." << endl;
-    
-
-    //cout << "[reset] receiptMutex unlocked." << endl;
-    //cout << "[reset] receiptToAction size before clear: " << receiptToAction.size() << endl;
     receiptToAction.clear();
-    //cout << "[reset] receiptToAction cleared." << endl;
-    //cout << "[reset] channelToSubId size before clear: " << channelToSubId.size() << endl;
     channelToSubId.clear();
-    //cout << "[reset] channelToSubId cleared." << endl;
-    //cout << "[reset] subscribedChannels size before clear: " << subscribedChannels.size() << endl;
     subscribedChannels.clear();
-    //cout << "[reset] subscribedChannels cleared." << endl;
 
-    //cout << "[reset] Reset process completed" << endl;
 }
