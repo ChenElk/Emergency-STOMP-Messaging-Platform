@@ -15,7 +15,7 @@ using namespace std;
 
 //constructor
 StompProtocol::StompProtocol()
-: connectionHandler(nullptr),connected(false), shouldTerminate(false),userName(""),socketThread(),subIdCounter(0),receiptCounter(0),
+: connectionHandler(nullptr),connected(false), shouldTerminate(false),userName(""),socketThread(), receiptCondition(), receiptMutex(),receiptProcessed(false),subIdCounter(0),receiptCounter(0),
   receiptToAction(), channelToSubId(), allEvents(), subscribedChannels(){}
 
 //destructor
@@ -38,25 +38,22 @@ void StompProtocol::run() {
         }
         //execute the process user command method, that reads the input
         processUserCommand(line);
-    }
 
-    //waiting for the socket thread to finish
-    //socketThread.join(); ***********chen
+        if (shouldTerminate) { //chen added
+            break;
+        }
+    }
 }
 
 void StompProtocol::socketLoop(){
     std::cout << "in the socket loop"<< std::endl;
-    //while (!shouldTerminate && connected)
-    while (true) {
-        if (!connected) {
-            std::cout << "breaking the loop"<< std::endl;
-            break;
-        }
-
+    while (!shouldTerminate && connected){
         string frame;
         //recieve the frame
-        if (!connectionHandler->getFrameAscii(frame, '\0')) { //check if the delimiter is good *******chen
-            //the connection is closed or error
+        bool success = connectionHandler->getFrameAscii(frame, '\0'); //check if the delimiter is good *******chen
+            
+        if (!success) {//the connection is closed or error
+            std::cerr << "[socketLoop] reading from server failed => break" << std::endl;
             break;
         }
         processServerFrame(frame);
@@ -67,7 +64,12 @@ void StompProtocol::socketLoop(){
         connected = false;
     }
 
-    disconnect(1);
+    //closing the socket
+    if (connectionHandler) {
+        connectionHandler->close();
+    }
+
+    std::cout << "[socketLoop] ended." << std::endl;
 }
 
 void StompProtocol::processUserCommand(const string &line) {
@@ -187,7 +189,6 @@ void StompProtocol::processServerFrame(const string &frame) {
     //handle the command
     //the server accepted our CONNECT
     if (command == "CONNECTED") {
-        //connected = true;
         cout << "Login successful" << endl;
     }
     //we got a message from a subscription
@@ -219,8 +220,10 @@ void StompProtocol::processServerFrame(const string &frame) {
     else if (command == "ERROR") {
         string msg = headers["message"];
         cerr << msg << endl;
-        //close the connection
-        disconnect(0);
+
+        //sends disconnect frame for gracefull sutdown
+        handleLogout();
+
     }
     else {
         // unknown command
@@ -262,6 +265,7 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
     //this username is active
     userName = username;
     connected = true;
+    shouldTerminate = false;
 
     //initialize the thread
     cout<< "create the socket thread" << endl;
@@ -489,6 +493,11 @@ void StompProtocol::handleLogout() {
 
     sendFrame(frame.str());
     //we wait for RECEIPT from server
+
+    std::unique_lock<std::mutex> lock(receiptMutex);
+    receiptCondition.wait(lock, [this]() { return receiptProcessed; });
+
+    shouldTerminate = true;
 }
 
 
@@ -513,10 +522,19 @@ void StompProtocol::handleReceipt(int receiptId) {
         channelToSubId.erase(param);
     }
     else if (action == "LOGOUT") {
-        // The server acknowledges our DISCONNECT
+        //the server acknowledges our DISCONNECT
         cout << "Disconnected from server" << endl;
-        connected = false;
-        disconnect(1);
+
+        {
+        std::lock_guard<std::mutex> lock(receiptMutex);
+        receiptProcessed = true;
+        }
+
+        receiptCondition.notify_one();
+
+        //resets all the fields
+        reset();
+        
     }
 
     //remove from the map
@@ -538,22 +556,17 @@ string StompProtocol::epoch_to_date(int seconds) {
     return string(buffer);
 }
 
-//recieved 1 if its from disconnect frame
-void StompProtocol::disconnect(int frame) {
-    if (!connected) {
-        //already disconnected
-        return;
+void StompProtocol::reset(){
+    connected.store(false);
+    shouldTerminate.store(false);
+    userName.clear();
+
+    {
+        std::lock_guard<std::mutex> lock(receiptMutex);
+        receiptProcessed = false;
     }
 
-    //we already recieved disconnect frame
-    if (frame == 1) {
-        connected = false;
-        if (connectionHandler) {
-            connectionHandler->close();
-        }
-
-    //we need to send disconnect frame for gracefull shut down
-    } else {
-        handleLogout();
-    }
+    receiptToAction.clear();
+    channelToSubId.clear();
+    subscribedChannels.clear();
 }

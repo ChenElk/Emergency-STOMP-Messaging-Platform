@@ -33,6 +33,7 @@ bool ConnectionHandler::connect() {
 }
 
 bool ConnectionHandler::getBytes(char bytes[], unsigned int bytesToRead) {
+	std::cout<< "get bytes"<<std::endl;
 	size_t tmp = 0;
 	boost::system::error_code error;
 	try {
@@ -49,6 +50,7 @@ bool ConnectionHandler::getBytes(char bytes[], unsigned int bytesToRead) {
 }
 
 bool ConnectionHandler::sendBytes(const char bytes[], int bytesToWrite) {
+	std::cout<< "send bytes"<<std::endl;
 	int tmp = 0;
 	boost::system::error_code error;
 	try {
@@ -74,6 +76,7 @@ bool ConnectionHandler::sendLine(std::string &line) {
 
 
 bool ConnectionHandler::getFrameAscii(std::string &frame, char delimiter) {
+	std::cout<< "get frame asci"<<std::endl;
 	char ch;
 	// Stop when we encounter the null character.
 	// Notice that the null character is not appended to the frame string.
@@ -93,6 +96,7 @@ bool ConnectionHandler::getFrameAscii(std::string &frame, char delimiter) {
 }
 
 bool ConnectionHandler::sendFrameAscii(const std::string &frame, char delimiter) {
+	std::cout<< "send frame asci"<<std::endl;
 	bool result = sendBytes(frame.c_str(), frame.length());
 	if (!result) return false;
 	return sendBytes(&delimiter, 1);

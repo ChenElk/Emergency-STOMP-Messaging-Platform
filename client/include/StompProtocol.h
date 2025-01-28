@@ -2,6 +2,8 @@
 #include <thread>
 #include <atomic>
 #include <set>
+#include <mutex>
+#include <condition_variable>
 #include "../include/ConnectionHandler.h"
 #include "../include/event.h"
 
@@ -12,6 +14,10 @@ private:
     std::atomic<bool> shouldTerminate;  //if the client should terminate
     std::string userName; //active user
     std::thread socketThread; //the thread that handles recieved frames
+
+    std::condition_variable receiptCondition;
+    std::mutex receiptMutex;
+    bool receiptProcessed = false;
 
     int subIdCounter; //generator for subscription id
     int receiptCounter; //generator for receipt id
@@ -59,5 +65,5 @@ public:
     //convert the epoch to string
     std::string epoch_to_date(int seconds);
 
-    void disconnect(int frame);
+    void reset();
 };

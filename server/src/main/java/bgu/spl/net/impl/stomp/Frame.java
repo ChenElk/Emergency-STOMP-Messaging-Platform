@@ -107,9 +107,17 @@ public class Frame {
     public void handleDisconnect(String[] lines){
         String receiptId = extractHeader(lines, "receipt");
 
-        connectionsInstance.disconnect(getConnectionId());
         sendReceipt(Integer.parseInt(receiptId));
         System.out.println("sending receipt frame " + receiptId);
+
+        try {
+            Thread.sleep(100); // Delay in milliseconds
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt(); // Restore interrupt status
+        }
+
+        connectionsInstance.disconnect(getConnectionId());
+
     }
 
 
