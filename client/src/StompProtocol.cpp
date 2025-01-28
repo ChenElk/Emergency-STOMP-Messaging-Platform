@@ -265,7 +265,24 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //split host:port
     string host = hostPort.substr(0, hostPort.find(':'));
-    short port = stoi(hostPort.substr(hostPort.find(':') + 1));
+        cout<<"host:" << host <<endl;
+    string portStr = hostPort.substr(hostPort.find(':') + 1);
+    short port;
+
+    try {
+        port = stoi(portStr);
+    } catch (invalid_argument& e) {
+        cout << "host:port are illegal" << endl;
+        return;
+    } catch (out_of_range& e) {
+        cout << "host:port are illegal" << endl;
+        return;
+    }
+
+    if (host.length() < 7 || port < 1) {
+        cout << "host:port are illegal" << endl;
+        return;
+    }
 
     //create new connectionHandler for this session
     if (connectionHandler != nullptr) {
