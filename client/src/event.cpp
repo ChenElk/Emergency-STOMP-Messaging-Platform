@@ -152,8 +152,7 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
 
     std::string reportedUser;
 
-    // We'll keep track of whether we're currently reading
-    // "general information:" lines or the "description:" lines
+    // we keep track of where we currently reading
     bool inGeneralInfo = false;
     bool inDescription  = false;
 
@@ -167,15 +166,9 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
         // find colon
         size_t colonPos = line.find(':');
         if (colonPos != std::string::npos) {
-            // e.g. "city: Liberty City"
             std::string key = line.substr(0, colonPos);
             std::string val = line.substr(colonPos + 1);
 
-            // optionally trim leading/trailing spaces from val
-            // e.g. val.erase(0, val.find_first_not_of(" "));
-            // e.g. val.erase(val.find_last_not_of(" ") + 1);
-
-            // Check which key we have
             if (key == "user") {
                 reportedUser = val;
             }
@@ -202,18 +195,13 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
                 // If we are in "general information" section,
                 // store key->val in the map
                 if (inGeneralInfo) {
-                    // e.g. " active" => note the leading space
                     generalInfo[key] = val;
                 }
                 else if (inDescription) {
-                    // the line itself had a colon => that might be unusual
-                    // or we can treat it as part of the description
-                    // for simplicity, let's just add it to the description
                     if (!description.empty()) {
                         description += "\n";
                     }
-                    // reconstruct the entire line minus the key + colon?
-                    // or just add `val`
+
                     description += val;
                 }
             }
@@ -228,7 +216,6 @@ Event Event::parseEventFromBody( std::string &channelName, std::string &body){
                 description += line;
             }
             else if (inGeneralInfo) {
-                // Could be lines like " forces_arrival_at_scene: true"
                 // we can parse them similarly
                 size_t subColon = line.find(':');
                 if (subColon != std::string::npos) {

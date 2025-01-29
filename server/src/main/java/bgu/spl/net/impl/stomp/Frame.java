@@ -135,7 +135,6 @@ public class Frame {
         errorFrame= errorFrame+ "message:" + message + "\n\n\u0000";
         
         connectionsInstance.send(getConnectionId(), errorFrame);
-        System.out.println("send error:" + errorFrame);
     }
 
     public void sendConnected(String version) {
@@ -169,7 +168,6 @@ public class Frame {
     public void sendReceipt(int receiptId) {
         String receiptFrame = "RECEIPT\nreceipt-id: " + receiptId + "\n\n\u0000";
         connectionsInstance.send(getConnectionId(), receiptFrame);
-        System.out.println("send receipt frame: " + receiptFrame);
     }
 
     public String extractHeader(String[] lines, String headerName) {
