@@ -1,4 +1,4 @@
-Channel chen
+Channel police
 Stats:
 Total: 0
 active: 0

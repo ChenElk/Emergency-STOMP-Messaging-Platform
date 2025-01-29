@@ -17,7 +17,9 @@ private:
 
     std::condition_variable receiptCondition;
     std::mutex receiptMutex;
-    bool receiptProcessed = false;
+    bool receiptProcessed;
+
+    std::atomic<bool> sendDisconnect;
 
     int subIdCounter; //generator for subscription id
     int receiptCounter; //generator for receipt id
@@ -66,4 +68,6 @@ public:
     std::string epoch_to_date(int seconds);
 
     void reset();
+
+    //void handleLogoutSocket();
 };

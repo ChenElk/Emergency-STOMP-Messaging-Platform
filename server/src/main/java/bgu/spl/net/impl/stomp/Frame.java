@@ -50,6 +50,7 @@ public class Frame {
     }
 
     public void handleSend(String[] lines) {
+
         String destination = extractHeader(lines, "destination");
     
         // cut the '/'
@@ -61,7 +62,7 @@ public class Frame {
         if(!connectionsInstance.isUserInTopic(connectionId, destination)){
             String errorMsg= "The user is not subscribed to " + destination;
             sendError(errorMsg, -1);
-            //disconnect the server***chen
+            //disconnect the server?***chen
         }
 
         else{
@@ -82,6 +83,7 @@ public class Frame {
 
         if(connectionsInstance.subscribe(getConnectionId(), destination, subId)){
             sendReceipt(Integer.parseInt(receiptId));
+
             System.out.println("Joined channel " + destination);
         }
 
@@ -133,6 +135,7 @@ public class Frame {
         errorFrame= errorFrame+ "message:" + message + "\n\n\u0000";
         
         connectionsInstance.send(getConnectionId(), errorFrame);
+        System.out.println("send error:" + errorFrame);
     }
 
     public void sendConnected(String version) {
@@ -145,9 +148,10 @@ public class Frame {
         StringBuilder bodyBuilder = new StringBuilder();
         boolean isBody = false;
         for (String line : lines) {
-            if (line.trim().isEmpty()) {
+            line = line.trim(); //remove spaces
+
+            if (!line.isEmpty() && line.startsWith("user:")) {
                 isBody = true; //start reading the body after the blank line
-                continue;
             }
             if (isBody) {
                 bodyBuilder.append(line).append("\n");
@@ -156,16 +160,16 @@ public class Frame {
     
         //add null character at the end of the body
         String body = bodyBuilder.toString().trim();
-        body = body + "\u0000";
+        
     
         //send the message to all subscribers of the destination
-        connectionsInstance.send(topic, body);
-    
+        connectionsInstance.send(topic, body);  //send the message
     }
 
     public void sendReceipt(int receiptId) {
         String receiptFrame = "RECEIPT\nreceipt-id: " + receiptId + "\n\n\u0000";
         connectionsInstance.send(getConnectionId(), receiptFrame);
+        System.out.println("send receipt frame: " + receiptFrame);
     }
 
     public String extractHeader(String[] lines, String headerName) {

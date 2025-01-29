@@ -24,6 +24,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
 
     @Override
     public void process(String msg) {
+        System.out.println("[process (sp)] process frame: " + msg);
         
         //if the message is empty, ignore it
         if (msg.trim().isEmpty()) {
@@ -31,6 +32,7 @@ public class StompProtocol implements StompMessagingProtocol<String> {
         }        
         String[] lines = msg.split("\n");
         String command = lines[0].trim();
+        System.out.println("procces- frame received: " + command);
 
         if(command.equals("CONNECT"))
             frame.handleConnect(lines, getConnectionHandler());

@@ -15,7 +15,7 @@ using namespace std;
 
 //constructor
 StompProtocol::StompProtocol()
-: connectionHandler(nullptr),connected(false), shouldTerminate(false),userName(""),socketThread(), receiptCondition(), receiptMutex(),receiptProcessed(false),subIdCounter(0),receiptCounter(0),
+: connectionHandler(nullptr),connected(false), shouldTerminate(false),userName(""),socketThread(), receiptCondition(), receiptMutex(),receiptProcessed(false), sendDisconnect(false),subIdCounter(0),receiptCounter(0),
   receiptToAction(), channelToSubId(), allEvents(), subscribedChannels(){}
 
 //destructor
@@ -32,6 +32,14 @@ void StompProtocol::run() {
 
     //this is the thread that handles the input from keyboard
     while (true) {
+        cout<<"[run]"<<endl;
+        if (sendDisconnect) {
+            cout << "[run] Server sent an ERROR, disconnecting..." << endl;
+            sendDisconnect = false;  // Reset flag after handling
+            handleLogout();
+            return; 
+        }
+
         string line;
         if (!getline(cin, line)) {
             break;
@@ -39,9 +47,9 @@ void StompProtocol::run() {
         //execute the process user command method, that reads the input
         processUserCommand(line);
 
-        if (shouldTerminate) {
+        /*if (shouldTerminate) {
             break;
-        }
+        }*/
     }
 }
 
@@ -71,11 +79,13 @@ void StompProtocol::socketLoop(){
 
     //closing the socket
     if (connectionHandler == nullptr) {
-    std::cerr << "[socketLoop] connectionHandler is null, exiting loop" << std::endl;
+        cerr << "[socketLoop] connectionHandler is null, exiting loop" << endl;
     }
     else {
         connectionHandler->close();
     }
+
+    reset(); //reset the fields
 
     } catch (const std::exception& e) {
         std::cerr << "[socketLoop] Exception: " << e.what() << std::endl;
@@ -86,6 +96,14 @@ void StompProtocol::socketLoop(){
 
 void StompProtocol::processUserCommand(const string &line) {
     stringstream input(line);
+    cout<<"[processUserCommand]"<<endl;
+
+    if (sendDisconnect) {
+            cout << "[processUserCommand] Server sent an ERROR, disconnecting..." << endl;
+            sendDisconnect = false;  // Reset flag after handling
+            handleLogout(); 
+    }
+
     vector<string> parts;
     string token;
     while (input >> token) {
@@ -147,6 +165,7 @@ void StompProtocol::processUserCommand(const string &line) {
 }
 
 void StompProtocol::processServerFrame(const string &frame) {
+    cout<< "[preocessServerFrame] processing frame: " + frame <<endl;
 
     //seperate the frame into lines
     vector<string> lines;
@@ -207,14 +226,22 @@ void StompProtocol::processServerFrame(const string &frame) {
         if (!dest.empty() && dest[0] == '/') {
             dest = dest.substr(1); // remove the '/'
         }
-
         // parse the event
         Event event = Event::parseEventFromBody(dest, body);
 
         string ownerUser = event.getEventOwnerUser();
+        if (ownerUser.empty()) {
+            cerr << "[preocessServerFrame] Failed to extract owner user from event" << endl;
+            return;
+        }
+
+        cout << "[preocessServerFrame] owner user is" << ownerUser << endl;
 
         //push in allEvents map
         allEvents[dest][ownerUser].push_back(event);
+        cout << "[preocessServerFrame] Added event to channel '" << dest
+             << "' for user '" << ownerUser << "'" << endl;
+
     }
     //we got a receipt frame
     else if (command == "RECEIPT") {
@@ -229,14 +256,14 @@ void StompProtocol::processServerFrame(const string &frame) {
     else if (command == "ERROR") {
         string msg = headers["message"];
         cerr << msg << endl;
-        if(msg == "User already logged in" || msg == "Wrong password" ){
+       /* if(msg == "User already logged in" || msg == "Wrong password" ){
             connected=false;
         }
-        else{
+        else{*/
             //sends disconnect frame for gracefull sutdown
-        handleLogout();
-        }
-
+        //handleLogout();
+        //}
+        sendDisconnect = true; //flag the main thread to send disconnect frame
     }
     else {
         // unknown command
@@ -293,8 +320,8 @@ void StompProtocol::handleLogin(const string &hostPort, const string &username, 
 
     //this username is active
     userName = username;
-    connected = true;
-    shouldTerminate = false;
+    connected = true; //***problem chen
+    //shouldTerminate = false; ***********not necessary -today
 
     //initialize the thread
     socketThread = thread(&StompProtocol::socketLoop, this);
@@ -407,7 +434,7 @@ void StompProtocol::handleReport(const string &filePath) {
         // general information:
         frame << "general information:\n";
         for (auto &pair : event.get_general_information()) {
-            frame << " " << pair.first << ":" << pair.second << "\n";
+            frame << pair.first << ":" << pair.second << "\n";
         }
 
         // description:
@@ -420,7 +447,7 @@ void StompProtocol::handleReport(const string &filePath) {
         sendFrame(frame.str());
 
         //store the event for further use in summary method
-        allEvents[channelName][userName].push_back(event);
+        //allEvents[channelName][userName].push_back(event);
     }
 }
 
@@ -505,8 +532,10 @@ void StompProtocol::handleSummary(const string &channelName, const string &user,
 
 
 void StompProtocol::handleLogout() {
+    cout << "[handlelogout]" << endl;
+
     if (!connected) {
-        cout << " Not connected, can't logout" << endl;
+        cout << "Not connected, can't logout" << endl;
         return;
     }
 
@@ -522,29 +551,37 @@ void StompProtocol::handleLogout() {
           << '\0';
 
     sendFrame(frame.str());
+    cout << "[handlelogout] send disconnect frame" << endl;
+
     //we wait for RECEIPT from server
 
     std::unique_lock<std::mutex> lock(receiptMutex);
+    cout << "[handlelogout] Main thread waiting for receipt..." << endl;
+
 
     receiptCondition.wait(lock, [this]() {
         return receiptProcessed;
     });
+
+    cout << "[waitForReceipt] Receipt received, main thread resumes." << endl;
 
     if (socketThread.joinable()) {
         socketThread.join();
     } 
 
     reset();
+    return;
 }
 
 
 void StompProtocol::handleReceipt(int receiptId) {
+    cout<<"[handle receipt]" + receiptId <<endl;
     auto it = receiptToAction.find(receiptId);
     if (it == receiptToAction.end()) {
         // unknown receipt
         return;
     }
-    // the stored pair: ("JOIN","fire_dept") or ("EXIT","fire_dept") or ("LOGOUT","")
+    // the pair: ("JOIN","fire_dept") or ("LOGOUT","")
     string action = it->second.first;
     string param  = it->second.second;
 
@@ -559,18 +596,24 @@ void StompProtocol::handleReceipt(int receiptId) {
         channelToSubId.erase(param);
     }
     else if (action == "LOGOUT") {
-        
+        cout<<"[handle receipt] command logout" <<endl;
+
         connected = false;
         shouldTerminate = true;
         //the server acknowledges our DISCONNECT
         cout << "Disconnected from server" << endl;
 
         {
-        //std::lock_guard<std::mutex> lock(receiptMutex);
+        std::lock_guard<std::mutex> lock(receiptMutex);
+        cout<< "[handle receipt] set receiptprocessed to true" <<endl;
         receiptProcessed = true;
         }
 
         receiptCondition.notify_one();
+        cout<< "[handle receipt] notify the main thread" <<endl;
+        return;
+
+        //reset();
         
     }
 
@@ -599,10 +642,8 @@ void StompProtocol::reset(){
     
     userName.clear();
 
-    
     receiptProcessed = false;
     receiptToAction.clear();
     channelToSubId.clear();
     subscribedChannels.clear();
-
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class ConnectionsImpl<T> implements Connections<T> {
     
@@ -12,6 +13,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
     private final Map<String, String> usersAndPasswords; //usernames with their passwords
     private final Map<String, Integer> loggedInUsers; //currently logged in users. username as a key, with connection id
     private final Map<String, List<Integer>> channels; //chanels and the connection ids that subscribe to them
+    private final AtomicInteger messageIdGenerator; //message id generator
 
 
     public ConnectionsImpl() {
@@ -20,6 +22,7 @@ public class ConnectionsImpl<T> implements Connections<T> {
         this.usersAndPasswords = new ConcurrentHashMap<>();
         this.loggedInUsers = new ConcurrentHashMap<>();
         this.channels= new ConcurrentHashMap<>();
+        this.messageIdGenerator = new AtomicInteger(1);
     }
     
     @Override
@@ -34,11 +37,34 @@ public class ConnectionsImpl<T> implements Connections<T> {
 
     @Override
     public void send(String channel, T msg) {
-        List<Integer> subscribers = channels.get(channel);
+        List<Integer> subscribers = channels.get(channel); //get the users subscribed to this channel
         if (subscribers != null) {
             synchronized (subscribers) { //synchronize on the subscribers list
+                
+                //for each connectionId, find the apropriate subscriptionId
                 for (Integer connectionId : subscribers) {
-                    send(connectionId, msg); //send message to each subscriber
+                    Map<String, String> clientSubscriptionsIDS = subscriptions.get(connectionId);
+                    String subscriptionId = null;
+                    if (clientSubscriptionsIDS != null) {
+                        for (Map.Entry<String, String> entry : clientSubscriptionsIDS.entrySet()) {
+                            if (entry.getValue().equals(channel)) {
+                                subscriptionId = entry.getKey();
+                                break;
+                            }
+                        }
+                    }
+
+                    if (subscriptionId != null) {
+                        //create the MESSAGE frame
+                        int messageId = messageIdGenerator.getAndIncrement();
+                        String messageFrame = "MESSAGE\n" +
+                                "subscription:" + subscriptionId + "\n" +
+                                "message-id:" + messageId + "\n" +
+                                "destination:/" + channel + "\n\n" +
+                                msg + "\u0000";
+
+                        send(connectionId, (T) messageFrame); //send message to each subscriber
+                    }
                 }
             }
         }
