@@ -83,7 +83,9 @@ void StompProtocol::socketLoop(){
         connectionHandler->close();
     }
 
-    reset(); //reset the fields
+    if (!shouldTerminate) {
+        reset(); //reset the fields
+    }
 
     } catch (const std::exception& e) {
         std::cerr << "[socketLoop] Exception: " << e.what() << std::endl;

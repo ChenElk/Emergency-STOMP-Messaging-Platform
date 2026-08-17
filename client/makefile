@@ -1,25 +1,46 @@
-all: clean compile link run
+# Compiler and Flags
+CXX = g++
+CXXFLAGS = -g -Wall -Weffc++ -std=c++11 -Iinclude
+LDFLAGS = -lpthread
 
-# Linking step
-link:
-	g++ -o bin/StompEMIClient bin/ConnectionHandler.o bin/event.o bin/StompClient.o bin/StompProtocol.o -lpthread
+# Directories and Targets
+SRC_DIR = src
+BIN_DIR = bin
+TARGET = $(BIN_DIR)/StompEMIClient
 
-# Compilation step
-compile:
-	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/ConnectionHandler.o src/ConnectionHandler.cpp
-	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/event.o src/event.cpp
-	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/StompClient.o src/StompClient.cpp
-	g++ -g -Wall -Weffc++ -std=c++11 -Iinclude -c -o bin/StompProtocol.o src/StompProtocol.cpp
+# Object Files
+OBJS = $(BIN_DIR)/ConnectionHandler.o \
+       $(BIN_DIR)/event.o \
+       $(BIN_DIR)/StompClient.o \
+       $(BIN_DIR)/StompProtocol.o
 
-# Cleaning step
-clean:
-	rm -f bin/*
+# Default target (build only, do not run)
+all: build
+
+# Ensure bin directory exists and build target
+build: $(BIN_DIR) $(TARGET)
+
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
+
+# Link the executable
+$(TARGET): $(OBJS)
+	$(CXX) -o $@ $(OBJS) $(LDFLAGS)
+
+# Compile individual source files
+$(BIN_DIR)/%.o: $(SRC_DIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
 
 # Run the compiled program
-run:
-	./bin/StompEMIClient
+run: build
+	./$(TARGET)
 
-# Run the program with Valgrind
-c: all
-	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./bin/simulation config_file.txt
-	
+# Run with Valgrind for memory checking
+valgrind: build
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./$(TARGET)
+
+# Clean build artifacts
+clean:
+	rm -rf $(BIN_DIR)
+
+.PHONY: all build run valgrind clean
